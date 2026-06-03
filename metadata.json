@@ -1,0 +1,6 @@
+{
+  "name": "Formal Pixel Portfolio",
+  "description": "A formal pixel art portfolio website featuring interactive rain, fire, and storm particle effects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

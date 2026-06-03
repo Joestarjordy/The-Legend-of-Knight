@@ -1,0 +1,3499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formal Particle Animation - Complete Pixel World</title>
+    <style>
+        :root {
+            --theme-primary: #fef08a;
+            --theme-secondary: #fde047;
+        }
+
+        /* CSS Reset */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body {
+            background-color: #0c1218; 
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            transition: background-color 0.1s; 
+        }
+
+        /* --- NEW: SPA NAVIGATION & OVERLAYS --- */
+        #center-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(12, 18, 24, 0.85); 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200; 
+            backdrop-filter: blur(8px);
+            transition: opacity 0.5s ease;
+        }
+
+        #btn-start {
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            color: #14b8a6;
+            font-size: 36px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            padding: 15px 30px;
+            animation: textPulse 1.5s infinite alternate;
+            transition: color 0.2s, transform 0.1s;
+            -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.8);
+        }
+        #btn-start:hover {
+            color: #0d9488;
+            transform: scale(1.05);
+        }
+        #btn-start:active {
+            transform: scale(0.95) !important;
+            box-shadow: none !important;
+        }
+
+        .text-btn {
+            background: transparent !important;
+            border: none !important;
+            outline: none !important;
+            box-shadow: none !important;
+            color: #14b8a6 !important;
+            font-size: 24px !important;
+            font-weight: bold !important;
+            text-transform: uppercase !important;
+            letter-spacing: 4px !important;
+            padding: 15px 30px !important;
+            transition: color 0.2s, transform 0.1s, text-shadow 0.2s !important;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            text-shadow: 0 0 10px rgba(20, 184, 166, 0.3) !important;
+            -webkit-text-stroke: 1.5px rgba(0, 0, 0, 0.8) !important;
+            cursor: pointer;
+        }
+        .text-btn:hover {
+            color: #0d9488 !important;
+            transform: scale(1.05) !important;
+            text-shadow: 0 0 25px rgba(20, 184, 166, 1), 0 0 5px rgba(20, 184, 166, 0.8) !important;
+        }
+        .text-btn:active {
+            transform: scale(0.95) !important;
+            box-shadow: none !important;
+        }
+
+        @keyframes textPulse {
+            0% { opacity: 0.7; text-shadow: 0 0 10px rgba(20, 184, 166, 0.3); }
+            100% { opacity: 1; text-shadow: 0 0 25px rgba(20, 184, 166, 1), 0 0 5px rgba(20, 184, 166, 0.8); }
+        }
+
+        #top-nav {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 105;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding-top: 250px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .game-title {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: max-content;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 3.5rem;
+            color: var(--theme-primary);
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-shadow: 4px 4px 0 #000;
+            -webkit-text-stroke: 2px #000;
+            border: 4px solid var(--theme-primary);
+            background: rgba(12, 18, 24, 0.8);
+            padding: 15px 70px;
+            box-shadow: 8px 8px 0px rgba(0,0,0,0.8);
+        }
+
+        .game-title::before, .game-title::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23e5e7eb' d='M7 1h2v9H7z'/%3E%3Cpath fill='%23ffffff' d='M8 1h1v9H8z'/%3E%3Cpath fill='%23fce047' d='M5 10h6v2H5z'/%3E%3Cpath fill='%238b5a2b' d='M7 12h2v3H7z'/%3E%3Cpath fill='%23fce047' d='M6 15h4v1H6z'/%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+            image-rendering: pixelated;
+        }
+
+        .game-title::before {
+            left: 20px;
+        }
+
+        .game-title::after {
+            right: 20px;
+        }
+
+        #top-nav button {
+            width: 300px;
+            text-align: center;
+            font-size: 20px;
+            padding: 15px 30px;
+        }
+
+        #top-nav button, .btn-back {
+            background-color: var(--theme-primary);
+            color: #0c1218;
+            border: 2px solid #000;
+        }
+
+        #top-nav button:hover, .btn-back:hover {
+            background-color: var(--theme-secondary);
+        }
+
+        .content-page {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: transparent; z-index: 100;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            padding: 40px; text-align: center;
+            opacity: 1; transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .content-page h1 { 
+            font-size: 3rem; 
+            margin-bottom: 20px; 
+            color: var(--theme-primary); 
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8); 
+        }
+
+        .content-box {
+            background: rgba(12, 18, 24, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--theme-primary);
+            text-align: left;
+            max-width: 1100px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            scrollbar-width: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            pointer-events: auto;
+        }
+
+        .content-box::-webkit-scrollbar {
+            display: none;
+        }
+
+        .content-box h2 { color: var(--theme-primary); margin-top: 25px; margin-bottom: 10px; font-size: 1.6rem; border-bottom: 1px solid #2a2a40; padding-bottom: 5px;}
+        .content-box h2:first-child { margin-top: 0; }
+        .content-box p { color: #d1d5db; margin-bottom: 15px; font-size: 1.15rem; line-height: 1.6; }
+        
+        .hidden { display: none !important; opacity: 0; pointer-events: none; }
+
+        @media (max-width: 768px) {
+            .menu-buttons {
+                gap: 15px;
+            }
+            .content-box {
+                max-height: 70vh;
+                padding: 20px;
+            }
+            .game-title {
+                font-size: 2.5rem;
+            }
+        }
+        @media (max-width: 480px) {
+            #top-nav {
+                padding-top: 200px;
+            }
+            .text-btn {
+                padding: 10px 20px !important;
+                font-size: 18px !important;
+            }
+            .content-page h1 { font-size: 2rem; }
+            .game-title { 
+                font-size: 1.5rem; 
+                padding: 10px 50px;
+                border-width: 2px;
+            }
+            .game-title::before, .game-title::after {
+                width: 24px;
+                height: 24px;
+            }
+            .game-title::before { left: 10px; }
+            .game-title::after { right: 10px; }
+            #top-nav button { width: 250px; font-size: 18px; padding: 10px 20px; }
+            .content-box h2 { font-size: 1.3rem; }
+            .content-box p { font-size: 1rem; }
+        }
+
+
+        /* --- MENU WRAPPER (Top Right) --- */
+        #menu-wrapper {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 105;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 15px;
+        }
+
+        /* Exempt the toggle button from the 3D pixel styles */
+        #btn-toggle {
+            background: transparent !important;
+            color: #9ca3af;
+            border: none;
+            box-shadow: none !important;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: color 0.2s ease;
+        }
+        #btn-toggle:hover { color: #ffffff; background: transparent !important; }
+        #btn-toggle:active { transform: scale(0.9) !important; box-shadow: none !important; }
+
+        .controls {
+            display: flex;
+            flex-direction: column; 
+            gap: 10px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            transform-origin: top right;
+        }
+
+        .controls.hidden {
+            transform: translateY(-20px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* --- PIXEL ART BUTTON STYLES --- */
+        button {
+            background-color: #3b82f6; 
+            color: #ffffff; 
+            border: 2px solid #000; /* Sharp dark outline */
+            padding: 10px 20px;
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer;
+            /* 3D Pixel Art Highlights and Shadows */
+            box-shadow: 
+                inset -3px -3px 0px rgba(0, 0, 0, 0.4), 
+                inset 3px 3px 0px rgba(255, 255, 255, 0.4), 
+                4px 4px 0px rgba(0,0,0,0.6); 
+            transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.1s ease;
+            border-radius: 0; /* Remove rounded corners */
+            text-transform: uppercase;
+            font-family: 'Courier New', Courier, monospace; /* Blocky retro font */
+        }
+        
+        .controls button { text-align: left; width: 170px; }
+        .controls button:hover { background-color: #2563eb; }
+        
+        #btn-thunderstorm { background-color: #8c7ae6; }
+        #btn-thunderstorm:hover { background-color: #7158e2; }
+        #btn-fire { background-color: #e84118; }
+        #btn-fire:hover { background-color: #c23616; }
+        #btn-clear { background-color: #14b8a6; }
+        #btn-clear:hover { background-color: #0d9488; }
+        
+        /* The Click Animation (Depresses into the screen) */
+        button:active {
+            transform: translate(4px, 4px) !important;
+            box-shadow: 
+                inset -1px -1px 0px rgba(0, 0, 0, 0.4), 
+                inset 1px 1px 0px rgba(255, 255, 255, 0.4), 
+                0px 0px 0px rgba(0,0,0,0.6) !important;
+        }
+
+        button:disabled { 
+            background-color: #4b5563 !important; 
+            color: #9ca3af; 
+            cursor: not-allowed; 
+            transform: none !important;
+            box-shadow: 
+                inset -3px -3px 0px rgba(0, 0, 0, 0.4), 
+                inset 3px 3px 0px rgba(255, 255, 255, 0.4), 
+                4px 4px 0px rgba(0,0,0,0.6) !important;
+        }
+
+        /* --- SKY ELEMENTS --- */
+        #sky-container { position: absolute; top: 0; left: 0; width: 100%; height: 60vh; z-index: -5; pointer-events: none; }
+        
+        .moon {
+            position: absolute; top: 40px; right: 12%; width: 80px; height: 80px;
+            filter: drop-shadow(0 0 25px rgba(255, 255, 200, 0.3));
+            transition: opacity 2s ease-in-out;
+            user-select: none;
+        }
+
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            transition: opacity 2s ease-in-out;
+        }
+
+        .cloud {
+            position: absolute; 
+            opacity: 0.15;
+            transform: scale(1);
+            animation: drift var(--d) linear infinite;
+            transition: opacity 2s ease-in-out, transform 2s ease-in-out, filter 2s ease-in-out;
+            user-select: none;
+        }
+        @keyframes drift { from { left: -150px; } to { left: 110vw; } }
+
+        #sky-container.overcast .moon, #sky-container.overcast .star { opacity: 0 !important; }
+        #sky-container.overcast .cloud { opacity: 0.6 !important; transform: scale(6); filter: grayscale(1) brightness(0.6); }
+
+        /* --- LANDSCAPE --- */
+        #forest-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+
+        .fog-layer {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 45vh;
+            background: linear-gradient(to top, #0c1218 20%, transparent 100%);
+            z-index: -2; pointer-events: none;
+            transition: background 2s ease-in-out, height 2s ease-in-out;
+        }
+        .fog-layer.snow-fog { height: 100vh; background: linear-gradient(to top, rgba(203, 213, 225, 0.6) 10%, transparent 100%); }
+        .fog-layer.storm-fog { height: 100vh; background: linear-gradient(to top, rgba(15, 23, 42, 0.8) 10%, transparent 100%); }
+
+        .mountain, .castle {
+            position: absolute; bottom: 18vh; will-change: filter;
+            transition: filter 1.5s ease-in-out; z-index: -3;
+            filter: drop-shadow(0 -10px 20px rgba(0,0,0,0.5)) brightness(var(--base-brightness, 1));
+        }
+        .mountain rect, .castle rect { transition: fill 1.5s ease-in-out; }
+
+        .m1 { left: -5vw; width: 55vw; height: 55vh; --base-brightness: 0.8; }
+        .m1 .mnt-snow { fill: #f8fafc; } .m1 .mnt-rock-1 { fill: #94a3b8; } .m1 .mnt-rock-2 { fill: #475569; } .m1 .mnt-rock-3 { fill: #334155; } .m1 .mnt-rock-4 { fill: #0f172a; }
+
+        .c1 { right: -5vw; width: 45vw; height: 45vh; --base-brightness: 0.7; }
+        .c1 .cst-light { fill: #cbd5e1; } .c1 .cst-base { fill: #94a3b8; } .c1 .cst-dark { fill: #475569; } .c1 .cst-door { fill: #0f172a; }
+        
+        .grass-layer { position: absolute; left: 0; width: 100%; background-repeat: repeat-x; background-position: bottom; image-rendering: pixelated; will-change: filter; transform: translateZ(0); filter: brightness(var(--base-brightness, 1)); transition: filter 1.5s ease-in-out; z-index: -1; }
+        .tree { position: absolute; user-select: none; will-change: filter; transform: translateZ(0); filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.6)) brightness(var(--base-brightness, 1)); }
+        .tree rect { transition: fill 1.5s ease-in-out; }
+
+        /* WEATHER INTERACTIONS */
+        .tree.snowy .leaf-dark { fill: #94a3b8; } .tree.snowy .leaf-light { fill: #ffffff; } 
+        .grass-layer.snowy { filter: brightness(2.5) saturate(0) contrast(1.2) !important; }
+        .mountain.snowy .mnt-snow { fill: #ffffff; } .mountain.snowy .mnt-rock-1 { fill: #cbd5e1; } .mountain.snowy .mnt-rock-2 { fill: #94a3b8; } .mountain.snowy .mnt-rock-3 { fill: #64748b; } .mountain.snowy .mnt-rock-4 { fill: #475569; }
+        .castle.snowy .cst-light { fill: #ffffff; } .castle.snowy .cst-base { fill: #e2e8f0; } .castle.snowy .cst-dark { fill: #94a3b8; }
+
+        .tree.burning, .mountain.burning, .castle.burning { animation: burnSolid 5s forwards; }
+        .grass-layer.burning { animation: burnGrass 5s forwards; }
+
+        @keyframes burnSolid { 20% { filter: drop-shadow(0 0 15px #ff4500) brightness(1.3) sepia(1); } 100% { filter: grayscale(1) brightness(0.1); } }
+        @keyframes burnGrass { 100% { filter: grayscale(1) brightness(0.1); } }
+
+        /* PARTICLES & EFFECTS */
+        #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+        .snowflake, .rain, .lightning, .fire { will-change: transform, opacity; transform: translateZ(0); }
+        .snowflake { position: absolute; color: #ffffff; text-shadow: 0 0 8px rgba(255, 255, 200, 0.6); animation: fall linear forwards; }
+        .rain { position: absolute; background: rgba(173, 216, 230, 0.8); width: 2px; height: 35px; animation: rainFall linear forwards; }
+        .lightning { position: absolute; top: -10vh; width: 40px; height: 120vh; background: #e0ffff; clip-path: polygon(50% 0%, 80% 20%, 40% 25%, 70% 50%, 30% 55%, 60% 80%, 20% 100%, 50% 75%, 80% 70%, 40% 45%, 70% 40%, 30% 15%); animation: strike 0.4s ease-out forwards; opacity: 0; z-index: 0; }
+        .fire { position: absolute; border-radius: 50% 0 50% 50%; background: radial-gradient(circle at bottom left, #ffeaa7, #ee5253); mix-blend-mode: screen; animation: burnFlame ease-in forwards; }
+
+        @keyframes fall { 0% { transform: translateY(-5vh) rotate(0deg); } 100% { transform: translateY(110vh) rotate(360deg); } }
+        @keyframes rainFall { 0% { transform: translateY(-5vh); } 100% { transform: translateY(110vh); } }
+        @keyframes strike { 0% { opacity: 0; } 10% { opacity: 1; } 20% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: 0; } }
+        @keyframes burnFlame { 0% { transform: rotate(-45deg) scale(1); opacity: 1; } 100% { transform: translateY(-80vh) rotate(-45deg) scale(0); opacity: 0; } }
+
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 1; } }
+        .blink-cursor { animation: blink 1s infinite; }
+
+    </style>
+</head>
+<body>
+
+    <div id="transition-overlay" style="position: absolute; top:0; left:0; width: 100%; height: 100%; background-color: #000; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 1s ease;"></div>
+
+    <div id="center-overlay">
+        <button id="btn-start">Start Journey</button>
+    </div>
+
+    <!-- GAME SECTION (Stage 1) -->
+    <div id="stage-select-menu" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: #0b1b2e; border: 4px solid var(--theme-primary); z-index: 145; display: none; flex-direction: column; align-items: center; justify-content: center;">
+        <h2 id="stage-select-heading" style="color: #f1c40f; font-size: 3rem; margin-bottom: 2rem; text-shadow: 3px 3px 0 #c0392b;">SELECT STAGE</h2>
+        <div id="stage-buttons-container" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; max-width: 800px;">
+            <!-- buttons injected dynamically -->
+        </div>
+        <button id="btn-stage-back" class="btn-back" style="margin-top: 30px; width: 250px; text-transform: uppercase;">Back to Menu</button>
+    </div>
+    <div id="game-stage" class="hidden" style="position: absolute; top:0; left:0; width: 100%; height: 100%; z-index: 120;">
+        <canvas id="game-canvas" style="position: absolute; top:0; left:0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges;"></canvas>
+        <div id="pause-menu" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 140; display: none; flex-direction: column; align-items: center; justify-content: center;">
+            <h2 id="pause-heading" style="color: #f1c40f; font-size: 3rem; margin-bottom: 2rem; text-shadow: 3px 3px 0 #c0392b;">PAUSED</h2>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <button id="btn-pause-continue" class="btn-back" style="width: 250px; text-transform: uppercase;">Continue</button>
+                <button id="btn-pause-menu" class="btn-back" style="width: 250px; text-transform: uppercase;">Back to Menu</button>
+            </div>
+        </div>
+        
+        <div id="chest-menu" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 150; display: none; flex-direction: column; align-items: center; justify-content: center;">
+            <div id="chest-container" style="position: relative; width: 120px; height: 120px; cursor: pointer; transition: transform 0.2s;">
+                <svg id="chest-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" style="width: 100%; height: 100%;">
+                    <rect x="4" y="10" width="24" height="6" fill="#8B4513" />
+                    <rect x="4" y="16" width="24" height="12" fill="#A0522D" />
+                    <rect x="6" y="8" width="20" height="2" fill="#D2691E" />
+                    <rect x="4" y="15" width="24" height="2" fill="#000" opacity="0.5" />
+                    <rect x="14" y="13" width="4" height="6" fill="#FFD700" />
+                    <rect x="15" y="15" width="2" height="2" fill="#000" />
+                    <rect x="4" y="10" width="2" height="18" fill="#5C3A21" />
+                    <rect x="26" y="10" width="2" height="18" fill="#5C3A21" />
+                </svg>
+                <svg id="chest-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges" style="width: 100%; height: 100%; display: none;">
+                    <!-- Back lid -->
+                    <rect x="4" y="4" width="24" height="10" fill="#8B4513" />
+                    <rect x="4" y="16" width="24" height="12" fill="#A0522D" />
+                    <!-- Inside depth -->
+                    <rect x="6" y="14" width="20" height="4" fill="#000" />
+                    <rect x="14" y="14" width="4" height="6" fill="#FFD700" />
+                    <rect x="15" y="15" width="2" height="2" fill="#000" />
+                    <rect x="4" y="16" width="2" height="12" fill="#5C3A21" />
+                    <rect x="26" y="16" width="2" height="12" fill="#5C3A21" />
+                </svg>
+            </div>
+            
+            <div id="reward-popup" style="display: none; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transition: opacity 1s, transform 1s; transform: translateY(20px);">
+                <div style="font-family: 'Courier New', Courier, monospace; font-size: 2rem; color: #f1c40f; text-shadow: 2px 2px 0px #000; margin-bottom: 20px; font-weight: bold;">
+                    NEW SKILL ACQUIRED!
+                </div>
+                <div style="display: flex; gap: 20px; align-items: center; background: rgba(0,0,0,0.5); padding: 15px; border: 2px solid #5C3A21; border-radius: 8px;">
+                    <div style="width: 64px; height: 64px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges" style="width: 100%; height: 100%;">
+                            <rect x="16" y="4" width="6" height="2" fill="#e74c3c" />
+                            <rect x="14" y="6" width="6" height="2" fill="#e74c3c" />
+                            <rect x="12" y="8" width="6" height="2" fill="#e74c3c" />
+                            <rect x="10" y="10" width="6" height="2" fill="#e74c3c" />
+                            <rect x="18" y="7" width="2" height="10" fill="#ecf0f1"/>
+                            <rect x="17" y="7" width="1" height="10" fill="#bdc3c7"/>
+                            <rect x="17" y="6" width="2" height="1" fill="#ecf0f1"/>
+                            <rect x="16" y="17" width="5" height="1" fill="#f1c40f"/>
+                            <rect x="18" y="18" width="1" height="2" fill="#e67e22"/>
+                            <rect x="17" y="20" width="3" height="1" fill="#f1c40f"/>
+                        </svg>
+                    </div>
+                    <div style="color: white; font-family: 'Courier New', Courier, monospace;">
+                        <h3 style="margin: 0 0 5px 0; color: #e74c3c;">SLASHING STRIKE</h3>
+                        <p style="margin: 0; font-size: 14px;">Press <span style="color: #f1c40f;">SPACE</span> to slash enemies.<br>Cooldown: 10 Seconds.</p>
+                    </div>
+                </div>
+                <button id="btn-chest-continue" class="btn-back" style="margin-top: 30px; width: 200px; text-transform: uppercase;">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="options-menu" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 140; display: none; flex-direction: column; align-items: center; justify-content: center;">
+        <h2 id="options-heading" style="color: #f1c40f; font-size: 3rem; margin-bottom: 2rem; text-shadow: 3px 3px 0 #c0392b;">OPTIONS</h2>
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            <button id="btn-options-lang" class="btn-back" style="width: 250px; text-transform: uppercase;">Language: English</button>
+            <button id="btn-options-music" class="btn-back" style="width: 250px; text-transform: uppercase;">Music: On</button>
+            <button id="btn-options-back" class="btn-back" style="width: 250px; text-transform: uppercase;">Back</button>
+        </div>
+    </div>
+
+    <div id="top-nav" class="hidden">
+        <h1 class="game-title">The Legend of Knight</h1>
+        <div class="menu-buttons">
+            <button id="btn-nav-home">Play</button>
+            <button id="btn-nav-options">Options</button>
+        </div>
+    </div>
+
+    <!-- OUTRO SECTION -->
+    <div id="outro-screen" class="hidden" style="position: absolute; top:0; left:0; width: 100%; height: 100%; z-index: 200; background-color: #000; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: 'Courier New', Courier, monospace; text-align: center;">
+        <h1 id="outro-text-1" style="font-size: 2rem; margin-bottom: 30px; opacity: 0; transition: opacity 2s ease;"></h1>
+        <h2 id="outro-text-2" style="font-size: 1.5rem; margin-bottom: 50px; opacity: 0; transition: opacity 2s ease; color: #f1c40f;"></h2>
+        <button id="btn-outro-return" style="background-color: #f1c40f; color: #111; font-weight: bold; border: 2px solid #f39c12; opacity: 0; transition: opacity 1s ease; display: none; padding: 15px 30px; border-radius: 5px; cursor: pointer;">Return to Menu</button>
+    </div>
+
+    <!-- STORY SECTION -->
+    <div id="story-castle" class="hidden" style="position: absolute; top:0; left:0; width: 100%; height: 100%; z-index: 150; background-color: #2c3e50; font-family: 'Courier New', Courier, monospace;">
+        <!-- Castle Background Visuals -->
+        <svg id="story-castle-bg" style="position: absolute; top:0; left:0; width:100%; height:100%; z-index:0;" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 100 100" shape-rendering="crispEdges">
+            <!-- Wall Base -->
+            <rect x="0" y="0" width="100" height="75" fill="#34495e"/>
+            
+            <!-- Wall Brick Pattern Effect -->
+            <path d="M0 5h100 M0 10h100 M0 15h100 M0 20h100 M0 25h100 M0 30h100 M0 35h100 M0 40h100 M0 45h100 M0 50h100 M0 55h100 M0 60h100 M0 65h100 M0 70h100
+                     M5 0v5 M15 0v5 M25 0v5 M35 0v5 M45 0v5 M55 0v5 M65 0v5 M75 0v5 M85 0v5 M95 0v5
+                     M10 5v5 M20 5v5 M30 5v5 M40 5v5 M50 5v5 M60 5v5 M70 5v5 M80 5v5 M90 5v5 M100 5v5
+                     M5 10v5 M15 10v5 M25 10v5 M35 10v5 M45 10v5 M55 10v5 M65 10v5 M75 10v5 M85 10v5 M95 10v5
+                     M10 15v5 M20 15v5 M30 15v5 M40 15v5 M50 15v5 M60 15v5 M70 15v5 M80 15v5 M90 15v5 M100 15v5
+                     M5 20v5 M15 20v5 M25 20v5 M35 20v5 M45 20v5 M55 20v5 M65 20v5 M75 20v5 M85 20v5 M95 20v5
+                     M10 25v5 M20 25v5 M30 25v5 M40 25v5 M50 25v5 M60 25v5 M70 25v5 M80 25v5 M90 25v5 M100 25v5
+                     M5 30v5 M15 30v5 M25 30v5 M35 30v5 M45 30v5 M55 30v5 M65 30v5 M75 30v5 M85 30v5 M95 30v5
+                     M10 35v5 M20 35v5 M30 35v5 M40 35v5 M50 35v5 M60 35v5 M70 35v5 M80 35v5 M90 35v5 M100 35v5
+                     M5 40v5 M15 40v5 M25 40v5 M35 40v5 M45 40v5 M55 40v5 M65 40v5 M75 40v5 M85 40v5 M95 40v5
+                     M10 45v5 M20 45v5 M30 45v5 M40 45v5 M50 45v5 M60 45v5 M70 45v5 M80 45v5 M90 45v5 M100 45v5
+                     M5 50v5 M15 50v5 M25 50v5 M35 50v5 M45 50v5 M55 50v5 M65 50v5 M75 50v5 M85 50v5 M95 50v5
+                     M10 55v5 M20 55v5 M30 55v5 M40 55v5 M50 55v5 M60 55v5 M70 55v5 M80 55v5 M90 55v5 M100 55v5
+                     M5 60v5 M15 60v5 M25 60v5 M35 60v5 M45 60v5 M55 60v5 M65 60v5 M75 60v5 M85 60v5 M95 60v5
+                     M10 65v5 M20 65v5 M30 65v5 M40 65v5 M50 65v5 M60 65v5 M70 65v5 M80 65v5 M90 65v5 M100 65v5
+                     M5 70v5 M15 70v5 M25 70v5 M35 70v5 M45 70v5 M55 70v5 M65 70v5 M75 70v5 M85 70v5 M95 70v5" stroke="#2c3e50" stroke-width="0.3" opacity="0.6"/>
+                     
+            <!-- Center Arched Window -->
+            <path d="M40 25v30h20v-30a10 10 0 0 0 -20 0" fill="#1a252f"/>
+            <rect x="49.5" y="15" width="1" height="40" fill="#000"/>
+            <rect x="40" y="35" width="20" height="1" fill="#000"/>
+            <!-- Window Details -->
+            <path d="M40 25 a10 10 0 0 1 20 0" fill="none" stroke="#2c3e50" stroke-width="1.5"/>
+            <path d="M38 25v30h2v-30a12 12 0 0 1 20 0v30h2v-30a14 14 0 0 0 -24 0z" fill="#4a5b6c"/>
+            <circle cx="50" cy="19" r="2.5" fill="#34495e"/>
+
+            <!-- Torches with flame -->
+            <!-- Left Torch -->
+            <rect x="26.5" y="32" width="2" height="8" fill="#5c4033"/>
+            <rect x="26" y="31" width="3" height="1.5" fill="#7f8c8d"/>
+            <rect x="26.5" y="27" width="2" height="4" fill="#e67e22"/>
+            <rect x="27" y="28" width="1" height="2" fill="#f1c40f"/>
+            <rect x="27" y="26" width="1" height="1" fill="#e74c3c"/>
+            <!-- Glow -->
+            <circle cx="27.5" cy="28" r="8" fill="#f1c40f" opacity="0.15"/>
+
+            <!-- Right Torch -->
+            <rect x="71.5" y="32" width="2" height="8" fill="#5c4033"/>
+            <rect x="71" y="31" width="3" height="1.5" fill="#7f8c8d"/>
+            <rect x="71.5" y="27" width="2" height="4" fill="#e67e22"/>
+            <rect x="72" y="28" width="1" height="2" fill="#f1c40f"/>
+            <rect x="72" y="26" width="1" height="1" fill="#e74c3c"/>
+            <!-- Glow -->
+            <circle cx="72.5" cy="28" r="8" fill="#f1c40f" opacity="0.15"/>
+            
+            <!-- Pillars -->
+            <!-- Left Pillar -->
+            <rect x="15" y="0" width="8" height="75" fill="#5c4033"/>
+            <rect x="14" y="0" width="1" height="75" fill="#3e2723"/>
+            <rect x="23" y="0" width="1" height="75" fill="#3e2723"/>
+            <rect x="17" y="0" width="1" height="75" fill="#8d6e63" opacity="0.3"/>
+            <rect x="20" y="0" width="1" height="75" fill="#3e2723" opacity="0.3"/>
+            <rect x="13" y="70" width="12" height="5" fill="#7f8c8d"/>
+            <rect x="13" y="68" width="12" height="2" fill="#95a5a6"/>
+            <rect x="13" y="0" width="12" height="5" fill="#7f8c8d"/>
+            <rect x="13" y="5" width="12" height="2" fill="#95a5a6"/>
+            
+            <!-- Right Pillar -->
+            <rect x="77" y="0" width="8" height="75" fill="#5c4033"/>
+            <rect x="76" y="0" width="1" height="75" fill="#3e2723"/>
+            <rect x="85" y="0" width="1" height="75" fill="#3e2723"/>
+            <rect x="79" y="0" width="1" height="75" fill="#8d6e63" opacity="0.3"/>
+            <rect x="82" y="0" width="1" height="75" fill="#3e2723" opacity="0.3"/>
+            <rect x="75" y="70" width="12" height="5" fill="#7f8c8d"/>
+            <rect x="75" y="68" width="12" height="2" fill="#95a5a6"/>
+            <rect x="75" y="0" width="12" height="5" fill="#7f8c8d"/>
+            <rect x="75" y="5" width="12" height="2" fill="#95a5a6"/>
+
+            <!-- Floor -->
+            <rect x="0" y="75" width="100" height="25" fill="#1a252f"/>
+            
+            <!-- Perspective Floor Tiles -->
+            <!-- Horizontals -->
+            <path d="M0 80h100 M0 85h100 M0 92h100" stroke="#111822" stroke-width="0.5"/>
+            <!-- Verticals -->
+            <path d="M10 75L0 100 M20 75L8 100 M30 75L16 100 M40 75L24 100 
+                     M50 75L50 100 M60 75L76 100 M70 75L84 100 M80 75L92 100 
+                     M90 75L100 100" stroke="#111822" stroke-width="0.5"/>
+
+            <!-- Red Carpet -->
+            <!-- Main solid red -->
+            <polygon points="40,75 60,75 75,100 25,100" fill="#8b0000"/>
+            <!-- Gold Trim Left -->
+            <polygon points="40,75 42,75 29,100 25,100" fill="#f1c40f"/>
+            <!-- Gold Trim Right -->
+            <polygon points="60,75 58,75 71,100 75,100" fill="#f1c40f"/>
+            
+            <!-- Carpet horizontal folds / details -->
+            <path d="M38.5 80h23 M36.5 85h27 M33 92h34" stroke="#c0392b" stroke-width="1.5"/>
+
+            <!-- Bunting/Banners hanging from ceiling -->
+            <path d="M15 5 Q27.5 12 40 5" fill="none" stroke="#2c3e50" stroke-width="0.5"/>
+            <polygon points="20,8 26,8 23,16" fill="#8e44ad"/>
+            <polygon points="28,10 34,10 31,18" fill="#f1c40f"/>
+            
+            <path d="M60 5 Q72.5 12 85 5" fill="none" stroke="#2c3e50" stroke-width="0.5"/>
+            <polygon points="66,10 72,10 69,18" fill="#f1c40f"/>
+            <polygon points="74,8 80,8 77,16" fill="#8e44ad"/>
+        </svg>
+
+        <!-- King on Throne (Right) -->
+        <div id="story-throne" class="throne" style="position: absolute; bottom: 25%; right: 23%; width: 140px; height: 160px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" shape-rendering="crispEdges">
+                <!-- Throne shadow -->
+                <rect x="3" y="21" width="18" height="3" fill="#111822"/>
+                
+                <!-- Throne backrest main -->
+                <rect x="5" y="4" width="14" height="15" fill="#c0392b"/>
+                <rect x="4" y="3" width="16" height="1" fill="#f1c40f"/>
+                
+                <!-- Backrest details / cushion -->
+                <rect x="6" y="5" width="12" height="13" fill="#e74c3c"/>
+                <!-- Button tufts on cushion -->
+                <rect x="8" y="7" width="1" height="1" fill="#c0392b"/>
+                <rect x="11" y="7" width="1" height="1" fill="#c0392b"/>
+                <rect x="14" y="7" width="1" height="1" fill="#c0392b"/>
+                <rect x="8" y="11" width="1" height="1" fill="#c0392b"/>
+                <rect x="11" y="11" width="1" height="1" fill="#c0392b"/>
+                <rect x="14" y="11" width="1" height="1" fill="#c0392b"/>
+                <rect x="8" y="15" width="1" height="1" fill="#c0392b"/>
+                <rect x="11" y="15" width="1" height="1" fill="#c0392b"/>
+                <rect x="14" y="15" width="1" height="1" fill="#c0392b"/>
+                
+                <!-- Left Pillar of Throne -->
+                <rect x="3" y="2" width="2" height="19" fill="#f1c40f"/>
+                <rect x="3" y="3" width="1" height="17" fill="#f39c12"/>
+                <!-- Right Pillar of Throne -->
+                <rect x="19" y="2" width="2" height="19" fill="#f1c40f"/>
+                <rect x="20" y="3" width="1" height="17" fill="#f39c12"/>
+                
+                <!-- Top ornaments -->
+                <rect x="2" y="1" width="4" height="1" fill="#f1c40f"/>
+                <rect x="3" y="0" width="2" height="1" fill="#f1c40f"/>
+                <rect x="3" y="0" width="1" height="1" fill="#e74c3c"/> <!-- jewel -->
+                
+                <rect x="18" y="1" width="4" height="1" fill="#f1c40f"/>
+                <rect x="19" y="0" width="2" height="1" fill="#f1c40f"/>
+                <rect x="20" y="0" width="1" height="1" fill="#e74c3c"/> <!-- jewel -->
+                
+                <rect x="11" y="1" width="2" height="2" fill="#f1c40f"/>
+                <rect x="10" y="2" width="4" height="1" fill="#f1c40f"/>
+                <rect x="11" y="2" width="2" height="1" fill="#2980b9"/> <!-- big center jewel -->
+                
+                <!-- Arm rests -->
+                <!-- Left -->
+                <rect x="0" y="12" width="4" height="2" fill="#f1c40f"/>
+                <rect x="1" y="11" width="3" height="1" fill="#f1c40f"/>
+                <rect x="1" y="12" width="3" height="1" fill="#c0392b"/> <!-- cushion on armrest -->
+                <rect x="0" y="14" width="3" height="8" fill="#f1c40f"/>
+                <rect x="0" y="14" width="1" height="8" fill="#f39c12"/>
+                
+                <!-- Right -->
+                <rect x="20" y="12" width="4" height="2" fill="#f1c40f"/>
+                <rect x="20" y="11" width="3" height="1" fill="#f1c40f"/>
+                <rect x="20" y="12" width="3" height="1" fill="#c0392b"/> <!-- cushion on armrest -->
+                <rect x="21" y="14" width="3" height="8" fill="#f1c40f"/>
+                <rect x="22" y="14" width="1" height="8" fill="#f39c12"/>
+                
+                <!-- Base / Seat -->
+                <rect x="3" y="18" width="18" height="3" fill="#f1c40f"/>
+                <rect x="4" y="17" width="16" height="1" fill="#e74c3c"/> <!-- seat cushion -->
+                <rect x="3" y="19" width="18" height="1" fill="#f39c12"/>
+                <rect x="8" y="18" width="8" height="3" fill="#c0392b"/>
+            </svg>
+        </div>
+        <div id="story-king" class="character king" style="position: absolute; bottom: calc(25% + 40px); right: 26%; width: 90px; height: 90px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" shape-rendering="crispEdges">
+                <!-- Crown -->
+                <rect x="8" y="3" width="8" height="4" fill="#f1c40f"/>
+                <rect x="7" y="2" width="2" height="2" fill="#f1c40f"/>
+                <rect x="11" y="1" width="2" height="2" fill="#f1c40f"/>
+                <rect x="15" y="2" width="2" height="2" fill="#f1c40f"/>
+                <!-- Crown jewels -->
+                <rect x="8" y="5" width="1" height="1" fill="#e74c3c"/>
+                <rect x="11" y="5" width="2" height="1" fill="#2980b9"/>
+                <rect x="15" y="5" width="1" height="1" fill="#e74c3c"/>
+                
+                <!-- Head/Face -->
+                <rect x="8" y="7" width="8" height="6" fill="#f5b041"/>
+                <!-- Eyes (looking left) -->
+                <rect x="9" y="9" width="1" height="2" fill="#2c3e50"/>
+                <rect x="12" y="9" width="1" height="2" fill="#2c3e50"/>
+                <!-- White of eyes -->
+                <rect x="10" y="9" width="1" height="1" fill="#fff"/>
+                <rect x="13" y="9" width="1" height="1" fill="#fff"/>
+                
+                <!-- Hair/Beard -->
+                <rect x="14" y="7" width="3" height="6" fill="#ecf0f1"/>
+                <rect x="7" y="11" width="8" height="4" fill="#ecf0f1"/>
+                <rect x="8" y="15" width="6" height="2" fill="#ecf0f1"/>
+                <rect x="10" y="17" width="3" height="1" fill="#ecf0f1"/>
+                
+                <!-- Body/Robe (purple) -->
+                <rect x="7" y="13" width="11" height="9" fill="#8e44ad"/>
+                <rect x="6" y="15" width="1" height="7" fill="#8e44ad"/>
+                <rect x="18" y="15" width="1" height="7" fill="#8e44ad"/>
+                
+                <!-- Robe trim (gold/fur) -->
+                <rect x="11" y="13" width="2" height="9" fill="#f1c40f"/>
+                <rect x="6" y="22" width="13" height="2" fill="#ecf0f1"/> <!-- Fur bottom -->
+                <rect x="7" y="14" width="2" height="7" fill="#ecf0f1"/> <!-- Fur collar left -->
+                
+                <!-- Arm -->
+                <rect x="13" y="15" width="4" height="4" fill="#9b59b6"/>
+                <!-- Hand -->
+                <rect x="12" y="18" width="2" height="2" fill="#f5b041"/>
+                
+                <!-- Scepter (held in hand, leaning left) -->
+                <rect x="10" y="14" width="1" height="8" fill="#f1c40f"/>
+                <rect x="9" y="11" width="3" height="3" fill="#e74c3c"/> <!-- orb -->
+                <rect x="10" y="10" width="1" height="1" fill="#f1c40f"/> <!-- cross top -->
+                <rect x="9" y="12" width="1" height="1" fill="#f1c40f"/>  <!-- cross left -->
+                <rect x="11" y="12" width="1" height="1" fill="#f1c40f"/> <!-- cross right -->
+            </svg>
+        </div>
+
+        <div id="story-cave-bg" style="position: absolute; top:0; left:0; width:100%; height:100%; z-index:0; display: none;">
+            <svg style="width:100%; height:100%;" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+                <rect x="0" y="0" width="256" height="256" fill="#0f0c0b"/>
+                <!-- Far wall texture -->
+                <path d="M0,50 L40,30 L80,70 L120,40 L180,60 L230,20 L256,40 L256,256 L0,256 Z" fill="#140f0c"/>
+                <path d="M0,0 L30,40 L70,20 L110,50 L150,20 L200,60 L240,30 L256,50 L256,0 L0,0 Z" fill="#140f0c"/>
+                
+                <!-- Mid rocks -->
+                <path d="M0,90 L50,60 L100,110 L150,80 L210,120 L256,90 L256,256 L0,256 Z" fill="#181310"/>
+                <path d="M0,0 L40,70 L90,40 L130,80 L180,50 L230,90 L256,60 L256,0 L0,0 Z" fill="#181310"/>
+
+                <!-- Close rocks -->
+                <path d="M0,140 L60,100 L120,160 L180,120 L230,170 L256,140 L256,256 L0,256 Z" fill="#1e1814"/>
+                <path d="M0,0 L50,110 L100,70 L160,120 L210,80 L256,110 L256,0 L0,0 Z" fill="#1e1814"/>
+                <rect x="20" y="140" width="10" height="20" fill="#28201a"/>
+                <rect x="120" y="170" width="15" height="30" fill="#28201a"/>
+                <rect x="200" y="150" width="12" height="25" fill="#28201a"/>
+                <rect x="40" y="50" width="15" height="40" fill="#28201a"/>
+                <rect x="150" y="40" width="18" height="35" fill="#28201a"/>
+                <!-- Highlights -->
+                <rect x="22" y="142" width="3" height="8" fill="#322921"/>
+                <rect x="122" y="172" width="5" height="10" fill="#322921"/>
+                <rect x="202" y="152" width="4" height="10" fill="#322921"/>
+                <rect x="42" y="52" width="5" height="15" fill="#322921"/>
+                <rect x="152" y="42" width="5" height="15" fill="#322921"/>
+                <rect x="80" y="200" width="30" height="10" fill="#28201a"/>
+                <rect x="82" y="202" width="10" height="4" fill="#322921"/>
+                
+                <!-- Floor / Lava Pit -->
+                <rect x="0" y="210" width="256" height="46" fill="#ff4500"/>
+                <rect x="0" y="208" width="256" height="4" fill="#ff8c00"/>
+                
+                <!-- Boss Bridge Platform at y=192 to match 25% from bottom -->
+                <rect x="40" y="192" width="176" height="18" fill="#654321"/>
+                <rect x="40" y="192" width="176" height="2" fill="#8e5e2f"/> 
+                <!-- Bridge details -->
+                <rect x="60" y="195" width="12" height="3" fill="#4a2e15"/>
+                <rect x="100" y="198" width="18" height="3" fill="#4a2e15"/>
+                <rect x="160" y="194" width="25" height="3" fill="#4a2e15"/>
+                <rect x="190" y="199" width="15" height="3" fill="#4a2e15"/>
+            </svg>
+        </div>
+
+        <!-- Knight (Left) -->
+        <div id="story-knight" class="character knight" style="position: absolute; bottom: 25%; left: 30%; width: 100px; height: 100px; margin-bottom: -8px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" shape-rendering="crispEdges">
+                <!-- Plume -->
+                <rect x="10" y="2" width="5" height="3" fill="#e74c3c"/>
+                <rect x="11" y="1" width="3" height="1" fill="#e74c3c"/>
+                <rect x="7" y="3" width="3" height="2" fill="#e74c3c"/>
+                
+                <!-- Head/Helmet -->
+                <rect x="8" y="5" width="8" height="7" fill="#bdc3c7"/>
+                <rect x="7" y="6" width="1" height="5" fill="#bdc3c7"/>
+                <rect x="16" y="6" width="1" height="5" fill="#bdc3c7"/>
+                
+                <!-- Visor -->
+                <rect x="12" y="7" width="4" height="2" fill="#2c3e50"/>
+                <rect x="13" y="10" width="3" height="1" fill="#2c3e50"/>
+                
+                <!-- Body -->
+                <rect x="8" y="13" width="8" height="6" fill="#95a5a6"/>
+                <rect x="9" y="14" width="6" height="4" fill="#bdc3c7"/>
+                <rect x="10" y="15" width="4" height="2" fill="#ecf0f1"/>
+                
+                <!-- Shoulders -->
+                <rect x="5" y="13" width="3" height="3" fill="#7f8c8d"/>
+                <rect x="15" y="13" width="4" height="3" fill="#7f8c8d"/>
+                
+                <!-- Back Arm/Shield -->
+                <rect x="4" y="14" width="3" height="6" fill="#2980b9"/>
+                <rect x="3" y="15" width="1" height="4" fill="#2980b9"/>
+                <rect x="5" y="15" width="1" height="4" fill="#ecf0f1"/> <!-- Shield emblem -->
+                
+                <!-- Legs -->
+                <rect x="9" y="19" width="3" height="3" fill="#7f8c8d"/>
+                <rect x="13" y="19" width="3" height="3" fill="#7f8c8d"/>
+                
+                <!-- Boots -->
+                <rect x="8" y="22" width="4" height="2" fill="#2c3e50"/>
+                <rect x="13" y="22" width="5" height="2" fill="#2c3e50"/>
+
+                <!-- Front Arm -->
+                <rect x="16" y="16" width="2" height="2" fill="#95a5a6"/>
+                <!-- Front Hand -->
+                <rect x="16" y="18" width="2" height="2" fill="#f5b041"/>
+                
+                <!-- Sword -->
+                <rect x="18" y="7" width="2" height="10" fill="#ecf0f1"/> <!-- Blade -->
+                <rect x="17" y="7" width="1" height="10" fill="#bdc3c7"/> <!-- Blade Shadow -->
+                <rect x="17" y="6" width="2" height="1" fill="#ecf0f1"/> <!-- Tip -->
+                <rect x="16" y="17" width="5" height="1" fill="#f1c40f"/> <!-- Crossguard -->
+                <rect x="18" y="18" width="1" height="2" fill="#e67e22"/> <!-- Grip -->
+                <rect x="17" y="20" width="3" height="1" fill="#f1c40f"/> <!-- Pommel -->
+            </svg>
+        </div>
+
+        <!-- Princess (Right, for Ending) -->
+        <div id="story-princess" class="character princess" style="position: absolute; bottom: 25%; right: 26%; width: 90px; height: 90px; display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" shape-rendering="crispEdges">
+                <!-- Hair back -->
+                <rect x="8" y="3" width="8" height="15" fill="#111" />
+                
+                <!-- Face / Skin -->
+                <rect x="9" y="6" width="5" height="5" fill="#fcdbb6" />
+                <!-- Eyes -->
+                <rect x="10" y="8" width="1" height="1" fill="#4B3621" />
+                <rect x="12" y="8" width="1" height="1" fill="#4B3621" />
+                
+                <!-- Hair front / bangs -->
+                <rect x="8" y="4" width="8" height="2" fill="#111" />
+                <rect x="8" y="6" width="2" height="6" fill="#111" />
+                <!-- Right side hair (facing left) -->
+                <rect x="13" y="6" width="2" height="10" fill="#111" />
+                
+                <!-- Neck -->
+                <rect x="10" y="11" width="2" height="1" fill="#e2b892" />
+                
+                <!-- Dress Top (Yellow) -->
+                <rect x="8" y="12" width="6" height="4" fill="#f1c40f" />
+                <!-- Dress shading -->
+                <rect x="7" y="14" width="8" height="2" fill="#e67e22" />
+                
+                <!-- Dress Botton (Yellow long dress) -->
+                <rect x="6" y="16" width="10" height="7" fill="#f1c40f" />
+                <!-- Dress folds shading -->
+                <rect x="7" y="16" width="1" height="7" fill="#e67e22" />
+                <rect x="10" y="16" width="2" height="7" fill="#e67e22" />
+                <rect x="14" y="16" width="1" height="7" fill="#e67e22" />
+            </svg>
+        </div>
+
+        <!-- Dialogue Box -->
+        <div id="dialogue-box" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: 85%; max-width: 800px; padding: 25px; background-color: rgba(12, 18, 24, 0.5); border: 4px solid var(--theme-primary); color: #fff; font-size: 1.6rem; text-shadow: 2px 2px 0 #000; cursor: pointer;">
+            <div id="dialogue-speaker" style="color: var(--theme-primary); font-weight: bold; margin-bottom: 15px; font-size: 1.8rem;"></div>
+            <div id="dialogue-text" style="min-height: 4rem;"></div>
+            <div class="blink-cursor" id="dialogue-prompt" style="position:absolute; bottom: 10px; right: 15px; font-size: 1.2rem; display:none;">▼ Click or Space</div>
+        </div>
+    </div>
+
+    <div id="page-resume" class="content-page hidden">
+        <div class="content-box">
+            <h1>Resume</h1>
+            <h2>Education</h2>
+            <p><strong>Universitas Brawijaya (FILKOM UB)</strong><br>
+            Informatics Engineering • Cumulative GPA: 3.31</p>
+            
+            <h2>Certifications & Goals</h2>
+            <p><strong>Bangkit Academy Graduate</strong><br>
+            Currently transitioning into a Front-End "vibe coder" utilizing AI assistance to craft seamless web applications.</p>
+
+            <h2>Technical Skills</h2>
+            <p><strong>Front-End Web:</strong> HTML, CSS, JavaScript, React<br>
+            <strong>Android:</strong> Jetpack Compose, Native XML<br>
+            <strong>Optimization:</strong> UI Performance Analysis, Technical Troubleshooting</p>
+
+            <h2>Recent Projects</h2>
+            <p><strong>Undergraduate Thesis:</strong> Analisis Perbandingan Performa RecyclerView dan LazyColumn dalam Menampilkan Koleksi Data pada Aplikasi Android.</p>
+            <div style="text-align: center; margin-top: 30px;">
+                <button id="btn-resume-back" class="btn-back">Back</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="sky-container">
+        <div class="moon" style="position: absolute; top: 40px; right: 12%; width: 80px; height: 80px; filter: drop-shadow(0 0 25px rgba(255, 255, 200, 0.3)); user-select: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+                <circle cx="50" cy="50" r="50" fill="#fef08a"/>
+            </svg>
+        </div>
+        <div class="sun" style="display:none; position: absolute; top: 40px; right: 12%; width: 100px; height: 100px; filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.4)); user-select: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
+                <circle cx="50" cy="50" r="50" fill="#FFD700"/>
+            </svg>
+        </div>
+    </div>
+
+    <div id="forest-container"></div>
+    <div id="canvas"></div>
+    
+
+
+    <script>
+        // --- BGM LOGIC ---
+        let bgmAudioCtx = null;
+        let masterGain = null;
+        let isBgmPlaying = false;
+        let nextNoteTime = 0;
+        let currentNoteIndex = 0;
+        let lookahead = 25.0; 
+        let scheduleAheadTime = 0.1;
+        let bgmTimerID;
+        let userHasInteracted = false;
+
+        const medievalMelody = [
+            { freq: 440, dur: 0.5 }, { freq: 440, dur: 0.25 }, { freq: 493.88, dur: 0.25 }, { freq: 523.25, dur: 0.5 }, { freq: 440, dur: 0.5 },
+            { freq: 392, dur: 0.5 }, { freq: 392, dur: 0.25 }, { freq: 440, dur: 0.25 }, { freq: 349.23, dur: 0.5 }, { freq: 329.63, dur: 0.5 },
+            { freq: 293.66, dur: 0.5 }, { freq: 349.23, dur: 0.5 }, { freq: 329.63, dur: 1.0 },
+            { freq: 440, dur: 0.5 }, { freq: 440, dur: 0.25 }, { freq: 493.88, dur: 0.25 }, { freq: 523.25, dur: 0.5 }, { freq: 440, dur: 0.5 },
+            { freq: 392, dur: 0.5 }, { freq: 392, dur: 0.25 }, { freq: 440, dur: 0.25 }, { freq: 349.23, dur: 0.5 }, { freq: 329.63, dur: 0.5 },
+            { freq: 293.66, dur: 0.5 }, { freq: 329.63, dur: 0.5 }, { freq: 220, dur: 1.0 }
+        ];
+        let tempo = 120;
+
+        function initBGM() {
+            if (!bgmAudioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                bgmAudioCtx = new AudioContext();
+                masterGain = bgmAudioCtx.createGain();
+                masterGain.connect(bgmAudioCtx.destination);
+                
+                let filter = bgmAudioCtx.createBiquadFilter();
+                filter.type = "lowpass";
+                filter.frequency.value = 1200;
+                masterGain.disconnect();
+                masterGain.connect(filter);
+                filter.connect(bgmAudioCtx.destination);
+            }
+            userHasInteracted = true;
+        }
+
+        function playNote(time, freq, durMultiplier) {
+            let osc = bgmAudioCtx.createOscillator();
+            let gain = bgmAudioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+            osc.connect(gain);
+            gain.connect(masterGain);
+            
+            let secondsPerBeat = 60.0 / tempo;
+            let dur = durMultiplier * secondsPerBeat;
+            
+            gain.gain.setValueAtTime(0.08, time);
+            gain.gain.setTargetAtTime(0, time + dur - 0.05, 0.02);
+            osc.start(time);
+            osc.stop(time + dur);
+            
+            let osc2 = bgmAudioCtx.createOscillator();
+            let gain2 = bgmAudioCtx.createGain();
+            osc2.type = 'square';
+            osc2.frequency.value = freq * 0.5;
+            osc2.connect(gain2);
+            gain2.connect(masterGain);
+            gain2.gain.setValueAtTime(0.04, time);
+            gain2.gain.setTargetAtTime(0, time + dur - 0.05, 0.02);
+            osc2.start(time);
+            osc2.stop(time + dur);
+        }
+
+        function bgmScheduler() {
+            if (isBgmPlaying) {
+                while (nextNoteTime < bgmAudioCtx.currentTime + scheduleAheadTime) {
+                    playNote(nextNoteTime, medievalMelody[currentNoteIndex].freq, medievalMelody[currentNoteIndex].dur);
+                    let secondsPerBeat = 60.0 / tempo;
+                    nextNoteTime += medievalMelody[currentNoteIndex].dur * secondsPerBeat;
+                    currentNoteIndex = (currentNoteIndex + 1) % medievalMelody.length;
+                }
+            }
+            bgmTimerID = setTimeout(bgmScheduler, lookahead);
+        }
+
+        function toggleBGMPlayback(play) {
+            if (!userHasInteracted) return;
+            initBGM();
+            if (bgmAudioCtx.state === 'suspended') bgmAudioCtx.resume();
+            
+            let t = bgmAudioCtx.currentTime;
+            
+            if (play && isMusicEnabled) {
+                masterGain.gain.cancelScheduledValues(t);
+                masterGain.gain.setTargetAtTime(1.0, t, 0.5);
+                if (!isBgmPlaying) {
+                    isBgmPlaying = true;
+                    nextNoteTime = bgmAudioCtx.currentTime + 0.1;
+                    bgmScheduler();
+                }
+            } else {
+                masterGain.gain.cancelScheduledValues(t);
+                masterGain.gain.setTargetAtTime(0, t, 0.3);
+                setTimeout(() => {
+                    if (!isMusicEnabled || !play) {
+                        isBgmPlaying = false;
+                        clearTimeout(bgmTimerID);
+                    }
+                }, 2000);
+            }
+        }
+
+        let ambientNodes = [];
+        function stopAmbientSound() {
+            ambientNodes.forEach(node => {
+                try {
+                    if (node.stop) node.stop();
+                    if (node.disconnect) node.disconnect();
+                } catch(e) {}
+            });
+            ambientNodes = [];
+        }
+
+        function playSFX(type) {
+            if (!bgmAudioCtx || bgmAudioCtx.state === 'suspended') return;
+            
+            let osc = bgmAudioCtx.createOscillator();
+            let gain = bgmAudioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(bgmAudioCtx.destination);
+            
+            let t = bgmAudioCtx.currentTime;
+            
+            if (type === 'jump') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(150, t);
+                osc.frequency.exponentialRampToValueAtTime(400, t + 0.15);
+                gain.gain.setValueAtTime(0.1, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
+                osc.start(t);
+                osc.stop(t + 0.15);
+            } else if (type === 'walk') {
+               osc.type = 'triangle';
+               osc.frequency.setValueAtTime(50, t);
+               gain.gain.setValueAtTime(0.1, t);
+               gain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+               osc.start(t);
+               osc.stop(t + 0.05);
+            } else if (type === 'attack') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(500, t);
+                osc.frequency.exponentialRampToValueAtTime(150, t + 0.1);
+                gain.gain.setValueAtTime(0.05, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+                osc.start(t);
+                osc.stop(t + 0.1);
+            } else if (type === 'slash') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(800, t);
+                osc.frequency.exponentialRampToValueAtTime(100, t + 0.3);
+                gain.gain.setValueAtTime(0.1, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+                
+                let osc2 = bgmAudioCtx.createOscillator();
+                osc2.type = 'square';
+                osc2.frequency.setValueAtTime(600, t);
+                osc2.frequency.exponentialRampToValueAtTime(50, t + 0.3);
+                osc2.connect(gain);
+                osc2.start(t);
+                osc2.stop(t + 0.3);
+
+                osc.start(t);
+                osc.stop(t + 0.3);
+            } else if (type === 'damaged') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, t);
+                osc.frequency.exponentialRampToValueAtTime(40, t + 0.2);
+                gain.gain.setValueAtTime(0.2, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+                osc.start(t);
+                osc.stop(t + 0.2);
+            } else if (type === 'fireball') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, t);
+                osc.frequency.exponentialRampToValueAtTime(100, t + 0.3);
+                gain.gain.setValueAtTime(0.08, t);
+                gain.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+                osc.start(t);
+                osc.stop(t + 0.3);
+            }
+        }
+
+        function playAmbientSound(stageNum) {
+            stopAmbientSound();
+            if (!bgmAudioCtx) return;
+            if (bgmAudioCtx.state === 'suspended') bgmAudioCtx.resume();
+            
+            if (stageNum < 4) { 
+                let bs = bgmAudioCtx.createBufferSource();
+                let bufferSize = bgmAudioCtx.sampleRate * 2;
+                let buffer = bgmAudioCtx.createBuffer(1, bufferSize, bgmAudioCtx.sampleRate);
+                let data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                bs.buffer = buffer;
+                bs.loop = true;
+                
+                let bp = bgmAudioCtx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.value = 800;
+                
+                let gain = bgmAudioCtx.createGain();
+                gain.gain.value = 0.05;
+                
+                bs.connect(bp);
+                bp.connect(gain);
+                gain.connect(bgmAudioCtx.destination);
+                bs.start();
+                ambientNodes.push(bs, bp, gain);
+                
+            } else if (stageNum < 6) { 
+                let osc = bgmAudioCtx.createOscillator();
+                osc.type = 'square';
+                osc.frequency.value = 3500;
+                let lfo = bgmAudioCtx.createOscillator();
+                lfo.frequency.value = 15;
+                let lfoGain = bgmAudioCtx.createGain();
+                lfoGain.gain.value = 500;
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+                
+                let outGain = bgmAudioCtx.createGain();
+                outGain.gain.value = 0.003; 
+                osc.connect(outGain);
+                outGain.connect(bgmAudioCtx.destination);
+                
+                osc.start();
+                lfo.start();
+                ambientNodes.push(osc, lfo, outGain, lfoGain);
+
+            } else { 
+                let bs = bgmAudioCtx.createBufferSource();
+                let bufferSize = bgmAudioCtx.sampleRate * 2;
+                let buffer = bgmAudioCtx.createBuffer(1, bufferSize, bgmAudioCtx.sampleRate);
+                let data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                bs.buffer = buffer;
+                bs.loop = true;
+                
+                let bp = bgmAudioCtx.createBiquadFilter();
+                bp.type = 'lowpass';
+                bp.frequency.value = 200;
+                let gain = bgmAudioCtx.createGain();
+                gain.gain.value = 0.08;
+                
+                bs.connect(bp);
+                bp.connect(gain);
+                gain.connect(bgmAudioCtx.destination);
+                bs.start();
+                
+                let osc = bgmAudioCtx.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.value = 55;
+                let hGain = bgmAudioCtx.createGain();
+                hGain.gain.value = 0.1;
+                osc.connect(hGain);
+                hGain.connect(bgmAudioCtx.destination);
+                osc.start();
+                
+                ambientNodes.push(bs, bp, gain, osc, hGain);
+            }
+        }
+
+        // Start BGM on first interaction
+        document.addEventListener('click', () => {
+            initBGM();
+            if (!isBgmPlaying && !gamePaused) {
+                toggleBGMPlayback(true);
+            }
+        }, { once: false });
+
+        // --- SPA NAVIGATION LOGIC ---
+        const overlay = document.getElementById('center-overlay');
+        const btnStart = document.getElementById('btn-start');
+        const topNav = document.getElementById('top-nav');
+        const pageResume = document.getElementById('page-resume');
+        const optionsMenu = document.getElementById('options-menu');
+        
+        let currentLang = 'en';
+        
+        const dict = {
+            en: {
+                title: "The Legend of Knight",
+                play: "Play",
+                options: "Options",
+                leaderboards: "Leaderboards",
+                paused: "PAUSED",
+                continue: "Continue",
+                backToMenu: "Back to Menu",
+                optionsTitle: "OPTIONS",
+                languageBtn: "Language: English",
+                back: "Back",
+                weatherTitle: "Weather Selection",
+                weatherDynamic: "Dynamic Cycles",
+                weatherClear: "Clear Weather Only",
+                selectStage: "SELECT STAGE",
+                storyLines: [
+                    { speaker: "King", text: "Brave Knight, our kingdom is in grave danger!" },
+                    { speaker: "King", text: "The Princess has been kidnapped and taken to the Frozen Peak." },
+                    { speaker: "Knight", text: "I will not fail you, Your Majesty. I will bring her back safely." },
+                    { speaker: "King", text: "Good luck! Use A and D to move, W to jump, and Enter to attack! You can also jump on ground enemies, but watch out for bat fireballs!" }
+                ],
+                bossLines: [
+                    { speaker: "Skeleton Wizard", text: "Hahaha.., you will never get the princess mr. knight, and you will perish here!" },
+                    { speaker: "Knight", text: "I will defeat you and save the princess no matter what!" }
+                ],
+                endingLines: [
+                    { speaker: "Knight", text: "Princess! I am the legendary knight. I came here to rescue you and bring you back safely to the kingdom." },
+                    { speaker: "Princess", text: "Oh, thank you so much! You are my hero!" }
+                ],
+                epilogueLines: [
+                    { speaker: "King", text: "Ah, my brave Knight! You have returned safely with the Princess!" },
+                    { speaker: "Princess", text: "Father! This brave Knight defeated the evil Skeleton Wizard and saved me." },
+                    { speaker: "King", text: "You have my eternal gratitude. For your valor, I hereby grant you the title of Grand Protector of the Realm!" },
+                    { speaker: "Knight", text: "It is an honor to serve, Your Majesty." }
+                ],
+                outroText: [
+                    "And so, the legendary knight saved the princess and restored peace to the realm.",
+                    "Thank you for playing!"
+                ]
+            },
+            id: {
+                title: "The Legend of Knight",
+                play: "Main",
+                options: "Pengaturan",
+                leaderboards: "Papan Peringkat",
+                paused: "JEDA",
+                continue: "Lanjutkan",
+                backToMenu: "Kembali ke Menu",
+                optionsTitle: "PENGATURAN",
+                languageBtn: "Bahasa: Indonesia",
+                back: "Kembali",
+                weatherTitle: "Pilihan Cuaca",
+                weatherDynamic: "Siklus Dinamis",
+                weatherClear: "Hanya Cuaca Cerah",
+                selectStage: "PILIH TINGKAT",
+                storyLines: [
+                    { speaker: "Raja", text: "Kesatria Pemberani, kerajaan kita dalam bahaya besar!" },
+                    { speaker: "Raja", text: "Tuan Putri telah diculik dan dibawa ke Puncak Beku." },
+                    { speaker: "Kesatria", text: "Saya tidak akan mengecewakanmu, Yang Mulia. Saya akan membawanya kembali dengan selamat." },
+                    { speaker: "Raja", text: "Semoga berhasil! Gunakan A/D untuk bergerak, W untuk melompat, dan Enter untuk menyerang! Kamu bisa menginjak musuh, tapi awasi bola api kelelawar!" }
+                ],
+                bossLines: [
+                    { speaker: "Skeleton Wizard", text: "Hahaha.., kamu tidak akan pernah mendapatkan sang putri kesatria, dan kamu akan binasa di sini!" },
+                    { speaker: "Kesatria", text: "Aku akan mengalahkanmu dan menyelamatkan sang putri bagaimanapun caranya!" }
+                ],
+                endingLines: [
+                    { speaker: "Kesatria", text: "Tuan Putri! Saya adalah kesatria legendaris. Saya datang ke sini untuk menyelamatkan dan membawa Anda kembali dengan selamat ke kerajaan." },
+                    { speaker: "Putri", text: "Oh, terima kasih banyak! Kamu pahlawanku!" }
+                ],
+                epilogueLines: [
+                    { speaker: "Raja", text: "Kesatria pemberaniku! Kamu telah kembali dengan selamat bersama Tuan Putri!" },
+                    { speaker: "Putri", text: "Ayah! Kesatria pemberani ini mengalahkan Penyihir Tengkorak yang jahat dan menyelamatkanku." },
+                    { speaker: "Raja", text: "Aku sangat berterima kasih. Atas keberanianmu, aku memberimu gelar Pelindung Agung Kerajaan!" },
+                    { speaker: "Kesatria", text: "Suatu kehormatan bisa mengabdi, Yang Mulia." }
+                ],
+                outroText: [
+                    "Dan begitulah, kesatria legendaris menyelamatkan sang putri dan memulihkan perdamaian di kerajaan.",
+                    "Terima kasih sudah bermain!"
+                ]
+            }
+        };
+
+        function updateTexts() {
+            const texts = dict[currentLang];
+            document.querySelector('.game-title').textContent = texts.title;
+            document.getElementById('btn-nav-home').textContent = texts.play;
+            document.getElementById('btn-nav-options').textContent = texts.options;
+            
+            document.getElementById('pause-heading').textContent = texts.paused;
+            document.getElementById('btn-pause-continue').textContent = texts.continue;
+            document.getElementById('btn-pause-menu').textContent = texts.backToMenu;
+            
+            document.getElementById('options-heading').textContent = texts.optionsTitle;
+            document.getElementById('btn-options-lang').textContent = texts.languageBtn;
+            document.getElementById('btn-options-music').textContent = (currentLang === 'en' ? 'Music: ' : 'Musik: ') + (isMusicEnabled ? 'On' : 'Off');
+            document.getElementById('btn-options-back').textContent = texts.back;
+
+            const weatherTitleElem = document.querySelector('#weather-select-menu h2');
+            if(weatherTitleElem) weatherTitleElem.textContent = texts.weatherTitle;
+            const btnWeatherDynamic = document.getElementById('btn-weather-dynamic');
+            if(btnWeatherDynamic) btnWeatherDynamic.textContent = texts.weatherDynamic;
+            const btnWeatherClear = document.getElementById('btn-weather-clear');
+            if(btnWeatherClear) btnWeatherClear.textContent = texts.weatherClear;
+            const btnWeatherBack = document.getElementById('btn-weather-back');
+            if(btnWeatherBack) btnWeatherBack.textContent = texts.back;
+
+            const stageSelectHeading = document.getElementById('stage-select-heading');
+            if(stageSelectHeading) stageSelectHeading.textContent = texts.selectStage;
+            const btnStageBack = document.getElementById('btn-stage-back');
+            if(btnStageBack) btnStageBack.textContent = texts.backToMenu;
+        }
+
+        // Ecosystem variables
+        let ecosystemCycleInterval = null;
+        let weatherState = 0;
+        let weatherCyclesEnabled = true;
+
+        // STORY DIALOGUE DATA
+        let storyLines = dict[currentLang].storyLines;
+        
+        const storyCastle = document.getElementById('story-castle');
+        const dialogueBox = document.getElementById('dialogue-box');
+        const dialogueSpeaker = document.getElementById('dialogue-speaker');
+        const dialogueText = document.getElementById('dialogue-text');
+        const dialoguePrompt = document.getElementById('dialogue-prompt');
+        
+        let currentLineIndex = 0;
+        let isTyping = false;
+        let typingTimeout = null;
+        let currentText = "";
+        
+        const transitionOverlay = document.getElementById('transition-overlay');
+        let isTransitioningOverlay = false;
+        function doTransition(callback) {
+            if (isTransitioningOverlay) return;
+            isTransitioningOverlay = true;
+            transitionOverlay.style.opacity = '1';
+            setTimeout(() => {
+                if(callback) callback();
+                setTimeout(() => {
+                    transitionOverlay.style.opacity = '0';
+                    isTransitioningOverlay = false;
+                }, 100);
+            }, 1000);
+        }
+
+        let hasSeenDialogue = false;
+        let hasSeenBossDialogue = false;
+
+        function showStageSelection() {
+            document.getElementById('stage-select-menu').style.display = 'flex';
+            let container = document.getElementById('stage-buttons-container');
+            container.innerHTML = '';
+            for (let i = 1; i <= maxStage; i++) {
+                let btn = document.createElement('button');
+                btn.className = 'btn-back';
+                btn.style.width = '80px';
+                btn.style.height = '80px';
+                btn.textContent = i;
+                
+                if (i > maxUnlockedStage) {
+                    btn.style.opacity = '0.5';
+                    btn.style.cursor = 'not-allowed';
+                    btn.style.filter = 'grayscale(100%)';
+                } else {
+                    btn.onclick = () => {
+                        document.getElementById('stage-select-menu').style.display = 'none';
+                        currentStage = i;
+                        if (i === 1) { // Removed && !hasSeenDialogue to replay story
+                            hasSeenDialogue = true;
+                            
+                            doTransition(() => {
+                                storyCastle.style.backgroundColor = '#2c3e50';
+                                Array.from(storyCastle.children).forEach(child => {
+                                    if (child.id === 'dialogue-box') return;
+                                    if (['story-castle-bg', 'story-throne', 'story-king', 'story-knight'].includes(child.id)) {
+                                        child.style.display = 'block';
+                                    } else {
+                                        child.style.display = 'none';
+                                    }
+                                });
+                                
+                                storyCastle.classList.remove('hidden');
+                                currentLineIndex = 0;
+                                activeStoryLines = dict[currentLang].storyLines;
+                                useDialogueTransition = true;
+                                onDialogueComplete = startGameStage1;
+                                showDialogueLine();
+                            });
+                        } else {
+                            if (i === 8) {
+                                hasSeenBossDialogue = false;
+                            }
+                            doTransition(() => {
+                                startGameStage1();
+                            });
+                        }
+                    };
+                }
+                container.appendChild(btn);
+            }
+        }
+
+        document.getElementById('btn-stage-back').addEventListener('click', () => {
+            document.getElementById('stage-select-menu').style.display = 'none';
+            topNav.classList.remove('hidden');
+        });
+
+        function startStory() {
+            startEcosystemCycle(); // Ensure ecosystem runs behind and resets
+            topNav.classList.add('hidden');
+            showStageSelection();
+        }
+        
+        let activeStoryLines = [];
+        let onDialogueComplete = null;
+        let useDialogueTransition = true;
+
+        function showDialogueLine() {
+            if (currentLineIndex >= activeStoryLines.length) {
+                // End of story
+                if (useDialogueTransition) {
+                    doTransition(() => {
+                        storyCastle.classList.add('hidden');
+                        if (onDialogueComplete) onDialogueComplete();
+                    });
+                } else {
+                    storyCastle.classList.add('hidden');
+                    if (onDialogueComplete) onDialogueComplete();
+                }
+                return;
+            }
+            
+            const line = activeStoryLines[currentLineIndex];
+            dialogueSpeaker.textContent = line.speaker;
+            dialogueText.textContent = "";
+            dialoguePrompt.style.display = "none";
+            isTyping = true;
+            currentText = line.text;
+            
+            let charIndex = 0;
+            
+            function typeChar() {
+                if (charIndex < currentText.length) {
+                    dialogueText.textContent += currentText.charAt(charIndex);
+                    charIndex++;
+                    typingTimeout = setTimeout(typeChar, 35); // 35ms per char
+                } else {
+                    finishTyping();
+                }
+            }
+            
+            typeChar();
+        }
+        
+        function finishTyping() {
+            if (typingTimeout) clearTimeout(typingTimeout);
+            dialogueText.textContent = currentText;
+            isTyping = false;
+            dialoguePrompt.style.display = "block";
+        }
+        
+        function handleStoryInteraction() {
+            if (!storyCastle.classList.contains('hidden')) {
+                if (isTyping) {
+                    finishTyping(); // Skip typewriter animation
+                } else {
+                    currentLineIndex++;
+                    showDialogueLine(); // Go to next line or end
+                }
+            }
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                if (!storyCastle.classList.contains('hidden')) {
+                    e.preventDefault();
+                    handleStoryInteraction();
+                } else if (document.getElementById('chest-menu').style.display === 'flex') {
+                    e.preventDefault();
+                    if (!chestOpened) {
+                        // Click the chest
+                        document.getElementById('chest-container').click();
+                    } else if (document.getElementById('reward-popup').style.display === 'flex') {
+                        // Click continue
+                        document.getElementById('btn-chest-continue').click();
+                    }
+                }
+            }
+        });
+        
+        dialogueBox.addEventListener('click', handleStoryInteraction);
+        storyCastle.addEventListener('click', handleStoryInteraction);
+
+        function startEcosystemCycle() {
+            // Disabled weather cycle. Keeping clear weather.
+        }
+
+        function stopEcosystemCycle() {
+            // Disabled weather cycle.
+        }
+
+        btnStart.addEventListener('click', () => {
+            overlay.classList.add('hidden');
+            topNav.classList.remove('hidden');
+            startEcosystemCycle();
+        });
+
+        const weatherSelectMenu = document.getElementById('weather-select-menu');
+        
+        // Navigate to Home (Ecosystem / Game) -> Opens Weather Select
+        document.getElementById('btn-nav-home').addEventListener('click', () => {
+            topNav.classList.add('hidden');
+            pageResume.classList.add('hidden');
+            startStory();
+        });
+
+        // Navigate to Options
+        document.getElementById('btn-nav-options').addEventListener('click', () => {
+            topNav.classList.add('hidden');
+            optionsMenu.style.display = 'flex';
+        });
+
+        // Language toggle
+        document.getElementById('btn-options-lang').addEventListener('click', () => {
+            currentLang = currentLang === 'en' ? 'id' : 'en';
+            updateTexts();
+            storyLines = dict[currentLang].storyLines;
+        });
+
+        // Music toggle
+        let isMusicEnabled = true;
+        document.getElementById('btn-options-music').addEventListener('click', () => {
+            isMusicEnabled = !isMusicEnabled;
+            updateTexts();
+            if (isMusicEnabled) {
+                if (!isBgmPlaying && !gamePaused) toggleBGMPlayback(true);
+            } else {
+                toggleBGMPlayback(false);
+            }
+        });
+
+        document.getElementById('btn-options-back').addEventListener('click', () => {
+            optionsMenu.style.display = 'none';
+            if (!stage1Active) {
+                topNav.classList.remove('hidden');
+            } else if (gamePaused) {
+                document.getElementById('pause-menu').style.display = 'flex';
+            }
+        });
+
+        // Resume Back Button
+        document.getElementById('btn-resume-back').addEventListener('click', () => {
+            doTransition(() => {
+                pageResume.classList.add('hidden');
+                if (!stage1Active) {
+                    topNav.classList.remove('hidden');
+                }
+            });
+        });
+
+        // --- STAGE 1 GAME LOGIC ---
+        const gameCanvas = document.getElementById('game-canvas');
+        const gctx = gameCanvas.getContext('2d');
+        
+        let gameLoopRAF = null;
+        let p = {
+            x: 50, y: 100,
+            width: 80, height: 80,
+            velocityX: 0, velocityY: 0,
+            speed: 6, jumpPower: 16,
+            grounded: false,
+            dir: 1, // 1 for right, -1 for left
+            walkAnim: 0,
+            isAttacking: false,
+            attackAnim: 0
+        };
+        const keys = { a: false, d: false, space: false, w: false, enter: false };
+        let stage1Active = false;
+        let gamePaused = false;
+        let hasSlashingSkill = false;
+        let lastSlashTime = 0;
+        
+        let currentStage = 1;
+        let maxStage = 8;
+        let maxUnlockedStage = parseInt(localStorage.getItem('maxUnlockedStage')) || 1;
+        let cameraX = 0;
+        let cameraY = 0;
+        let stage8Phase = 0;
+        let lavaY = 0;
+        let levelWidth = 3000;
+        let levelHeight = 600; // default
+        let enemies = [];
+        let chests = [];
+        let projectiles = [];
+        let waterPits = [];
+        let movingPlatforms = [];
+        const goalWidth = 150;
+        let showDamageEffect = 0;
+        let isTransitioning = false;
+
+
+        function createRasterizedSVG(svgStr, width, height) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                ctx.drawImage(img, 0, 0, width, height);
+            };
+            img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+            return canvas;
+        }
+
+        const knightSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="10" y="2" width="5" height="3" fill="#e74c3c"/><rect x="11" y="1" width="3" height="1" fill="#e74c3c"/><rect x="7" y="3" width="3" height="2" fill="#e74c3c"/><rect x="8" y="5" width="8" height="7" fill="#bdc3c7"/><rect x="7" y="6" width="1" height="5" fill="#bdc3c7"/><rect x="16" y="6" width="1" height="5" fill="#bdc3c7"/><rect x="12" y="7" width="4" height="2" fill="#2c3e50"/><rect x="13" y="10" width="3" height="1" fill="#2c3e50"/><rect x="8" y="13" width="8" height="6" fill="#95a5a6"/><rect x="9" y="14" width="6" height="4" fill="#bdc3c7"/><rect x="10" y="15" width="4" height="2" fill="#ecf0f1"/><rect x="5" y="13" width="3" height="3" fill="#7f8c8d"/><rect x="15" y="13" width="4" height="3" fill="#7f8c8d"/><rect x="4" y="14" width="3" height="6" fill="#2980b9"/><rect x="3" y="15" width="1" height="4" fill="#2980b9"/><rect x="5" y="15" width="1" height="4" fill="#ecf0f1"/><rect x="9" y="19" width="3" height="3" fill="#7f8c8d"/><rect x="13" y="19" width="3" height="3" fill="#7f8c8d"/><rect x="8" y="22" width="4" height="2" fill="#2c3e50"/><rect x="13" y="22" width="5" height="2" fill="#2c3e50"/><rect x="16" y="16" width="2" height="2" fill="#95a5a6"/><rect x="16" y="18" width="2" height="2" fill="#f5b041"/></svg>`;
+        const knightImg = createRasterizedSVG(knightSVGStr, 100, 100);
+
+        const swordSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="18" y="7" width="2" height="10" fill="#ecf0f1"/><rect x="17" y="7" width="1" height="10" fill="#bdc3c7"/><rect x="17" y="6" width="2" height="1" fill="#ecf0f1"/><rect x="16" y="17" width="5" height="1" fill="#f1c40f"/><rect x="18" y="18" width="1" height="2" fill="#e67e22"/><rect x="17" y="20" width="3" height="1" fill="#f1c40f"/></svg>`;
+        const swordImg = createRasterizedSVG(swordSVGStr, 100, 100);
+
+        const goblinSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="9" y="8" width="6" height="5" fill="#2ecc71" /><rect x="7" y="9" width="3" height="2" fill="#27ae60" /><rect x="14" y="9" width="3" height="2" fill="#27ae60" /><rect x="10" y="10" width="1" height="1" fill="#c0392b" /><rect x="13" y="10" width="1" height="1" fill="#c0392b" /><rect x="8" y="13" width="8" height="6" fill="#8e44ad" /><rect x="9" y="19" width="2" height="3" fill="#2ecc71" /><rect x="13" y="19" width="2" height="3" fill="#2ecc71" /><rect x="6" y="13" width="2" height="4" fill="#2ecc71" /><rect x="16" y="13" width="2" height="4" fill="#2ecc71" /><rect x="15" y="15" width="4" height="1" fill="#f39c12" /><rect x="18" y="13" width="3" height="4" fill="#d35400" /></svg>`;
+        const goblinImg = createRasterizedSVG(goblinSVGStr, 120, 120);
+
+        const fireBossImg = createRasterizedSVG(goblinSVGStr, 120, 120);
+        {
+            const ctx2 = fireBossImg.getContext('2d');
+            ctx2.filter = "hue-rotate(270deg) saturate(3) brightness(1.2)";
+            const tImg = new Image();
+            tImg.onload = () => { ctx2.clearRect(0,0,120,120); ctx2.drawImage(tImg,0,0,120,120); };
+            tImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(goblinSVGStr);
+        }
+
+        const skeletonWizardSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="7" y="10" width="10" height="12" fill="#2c3e50" /><rect x="6" y="12" width="12" height="10" fill="#34495e" /><rect x="9" y="4" width="6" height="6" fill="#ecf0f1" /><rect x="10" y="5" width="4" height="4" fill="#bdc3c7" /><rect x="10" y="6" width="1" height="1" fill="#c0392b" /><rect x="13" y="6" width="1" height="1" fill="#c0392b" /><rect x="10" y="9" width="1" height="1" fill="#2c3e50" /><rect x="12" y="9" width="1" height="1" fill="#2c3e50" /><rect x="16" y="11" width="4" height="2" fill="#ecf0f1" /><rect x="19" y="5" width="2" height="8" fill="#c0392b" /><rect x="19" y="3" width="2" height="2" fill="#f1c40f" /></svg>`;
+        const bossImg = createRasterizedSVG(skeletonWizardSVGStr, 240, 300);
+
+        const skeletonWizardAttackSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="7" y="10" width="10" height="12" fill="#2c3e50" /><rect x="6" y="12" width="12" height="10" fill="#34495e" /><rect x="9" y="4" width="6" height="6" fill="#ecf0f1" /><rect x="10" y="5" width="4" height="4" fill="#bdc3c7" /><rect x="10" y="6" width="1" height="1" fill="#ffffff" /><rect x="13" y="6" width="1" height="1" fill="#ffffff" /><rect x="10" y="9" width="1" height="1" fill="#2c3e50" /><rect x="12" y="9" width="1" height="1" fill="#2c3e50" /><rect x="16" y="8" width="4" height="2" fill="#ecf0f1" /><rect x="19" y="2" width="2" height="8" fill="#c0392b" /><rect x="17" y="0" width="6" height="6" fill="#f1c40f" /><rect x="19" y="0" width="2" height="2" fill="#ffffff" /></svg>`;
+        const bossAttackImg = createRasterizedSVG(skeletonWizardAttackSVGStr, 240, 300);
+
+
+        const batSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="10" y="10" width="4" height="4" fill="#8e44ad" /><rect x="11" y="8" width="2" height="2" fill="#8e44ad" /><rect x="10" y="7" width="1" height="2" fill="#8e44ad" /><rect x="13" y="7" width="1" height="2" fill="#8e44ad" /><rect x="11" y="9" width="1" height="1" fill="#c0392b" /><rect x="12" y="9" width="1" height="1" fill="#c0392b" /><rect x="6" y="10" width="4" height="2" fill="#2c3e50" /><rect x="3" y="9" width="3" height="2" fill="#2c3e50" /><rect x="1" y="8" width="2" height="2" fill="#2c3e50" /><rect x="14" y="10" width="4" height="2" fill="#2c3e50" /><rect x="18" y="9" width="3" height="2" fill="#2c3e50" /><rect x="21" y="8" width="2" height="2" fill="#2c3e50" /></svg>`;
+        const batImg = createRasterizedSVG(batSVGStr, 80, 80);
+
+        const fireballSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="2" width="4" height="12" fill="#e74c3c" /><rect x="4" y="4" width="8" height="8" fill="#e67e22" /><rect x="6" y="6" width="4" height="4" fill="#f1c40f" /></svg>`;
+        const fireballImg = createRasterizedSVG(fireballSVGStr, 40, 40);
+
+        const portalSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges"><rect x="6" y="2" width="12" height="2" fill="#8e44ad"/><rect x="4" y="4" width="2" height="18" fill="#8e44ad"/><rect x="18" y="4" width="2" height="18" fill="#8e44ad"/><rect x="6" y="4" width="12" height="18" fill="#9b59b6" opacity="0.6"/><rect x="8" y="6" width="8" height="14" fill="#2980b9" opacity="0.8"/><rect x="10" y="8" width="4" height="10" fill="#ecf0f1" opacity="0.9"/></svg>`;
+        const portalImg = createRasterizedSVG(portalSVGStr, 300, 500);
+
+        const princessSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">
+            <rect x="9" y="3" width="6" height="11" fill="#1a1a1a"/>
+            <rect x="10" y="4" width="4" height="5" fill="#fad6b1"/>
+            <rect x="10" y="6" width="1" height="1" fill="#3b2b20"/>
+            <rect x="13" y="6" width="1" height="1" fill="#3b2b20"/>
+            <rect x="11" y="8" width="2" height="1" fill="#e0a98b"/>
+            <rect x="9" y="9" width="6" height="3" fill="#f1c40f"/>
+            <rect x="8" y="12" width="8" height="5" fill="#f39c12"/>
+            <rect x="7" y="17" width="10" height="4" fill="#e67e22"/>
+            <rect x="6" y="21" width="12" height="2" fill="#d35400"/>
+            <rect x="8" y="4" width="8" height="2" fill="#1a1a1a"/>
+            <rect x="8" y="6" width="2" height="9" fill="#1a1a1a"/>
+            <rect x="14" y="6" width="2" height="9" fill="#1a1a1a"/>
+            <rect x="7" y="9" width="2" height="4" fill="#fad6b1"/>
+            <rect x="15" y="9" width="2" height="4" fill="#fad6b1"/>
+        </svg>`;
+        const princessImg = createRasterizedSVG(princessSVGStr, 100, 100);
+
+        const pineSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 16" shape-rendering="crispEdges"><rect class="leaf-dark" x="5" y="0" width="1" height="2" fill="#0f5132"/><rect class="leaf-light" x="4" y="2" width="3" height="2" fill="#198754"/><rect class="leaf-dark" x="3" y="4" width="5" height="2" fill="#0f5132"/><rect class="leaf-light" x="2" y="6" width="7" height="2" fill="#198754"/><rect class="leaf-dark" x="3" y="8" width="5" height="2" fill="#0f5132"/><rect class="leaf-light" x="1" y="10" width="9" height="2" fill="#198754"/><rect class="leaf-dark" x="0" y="12" width="11" height="2" fill="#0f5132"/><rect class="trunk" x="4" y="14" width="3" height="2" fill="#4a2e15"/></svg>`;
+        const pineImg = createRasterizedSVG(pineSVGStr, 220, 320);
+        
+        const pineSnowyImg = createRasterizedSVG(pineSVGStr, 220, 320);
+        // We will filter it manually below since the original used gctx.filter
+        {
+            const ctx2 = pineSnowyImg.getContext('2d');
+            ctx2.filter = "brightness(2.5) saturate(0) contrast(1.2)";
+            const tImg = new Image();
+            tImg.onload = () => { ctx2.clearRect(0,0,220,320); ctx2.drawImage(tImg,0,0,220,320); };
+            tImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(pineSVGStr);
+        }
+
+        const pineBurningImg = createRasterizedSVG(pineSVGStr, 220, 320);
+        {
+            const ctx2 = pineBurningImg.getContext('2d');
+            ctx2.filter = "grayscale(1) brightness(0.1) drop-shadow(0 0 15px #ff4500)";
+            const tImg = new Image();
+            tImg.onload = () => { ctx2.clearRect(0,0,220,320); ctx2.drawImage(tImg,0,0,220,320); };
+            tImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(pineSVGStr);
+        }
+
+        const cloudSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 16" shape-rendering="crispEdges"><rect x="8" y="2" width="6" height="2" fill="#ffffff"/><rect x="14" y="0" width="8" height="2" fill="#ffffff"/><rect x="22" y="2" width="6" height="2" fill="#ffffff"/><rect x="4" y="4" width="26" height="2" fill="#ffffff"/><rect x="2" y="6" width="30" height="4" fill="#ffffff"/><rect x="4" y="10" width="28" height="2" fill="#e2e8f0"/><rect x="6" y="12" width="24" height="2" fill="#cbd5e1"/><rect x="10" y="14" width="16" height="2" fill="#94a3b8"/></svg>`;
+        const cloudImg = createRasterizedSVG(cloudSVGStr, 280, 140);
+        
+        const caveBgSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" shape-rendering="crispEdges">
+            <rect x="0" y="0" width="256" height="256" fill="#0f0c0b"/>
+            <!-- Far wall texture -->
+            <path d="M0,50 L40,30 L80,70 L120,40 L180,60 L230,20 L256,40 L256,256 L0,256 Z" fill="#140f0c"/>
+            <path d="M0,0 L30,40 L70,20 L110,50 L150,20 L200,60 L240,30 L256,50 L256,0 L0,0 Z" fill="#140f0c"/>
+            
+            <!-- Mid rocks -->
+            <path d="M0,90 L50,60 L100,110 L150,80 L210,120 L256,90 L256,256 L0,256 Z" fill="#181310"/>
+            <path d="M0,0 L40,70 L90,40 L130,80 L180,50 L230,90 L256,60 L256,0 L0,0 Z" fill="#181310"/>
+
+            <!-- Close rocks -->
+            <path d="M0,140 L60,100 L120,160 L180,120 L230,170 L256,140 L256,256 L0,256 Z" fill="#1e1814"/>
+            <path d="M0,0 L50,110 L100,70 L160,120 L210,80 L256,110 L256,0 L0,0 Z" fill="#1e1814"/>
+            <rect x="20" y="140" width="10" height="20" fill="#28201a"/>
+            <rect x="120" y="170" width="15" height="30" fill="#28201a"/>
+            <rect x="200" y="150" width="12" height="25" fill="#28201a"/>
+            <rect x="40" y="50" width="15" height="40" fill="#28201a"/>
+            <rect x="150" y="40" width="18" height="35" fill="#28201a"/>
+            <!-- Highlights -->
+            <rect x="22" y="142" width="3" height="8" fill="#322921"/>
+            <rect x="122" y="172" width="5" height="10" fill="#322921"/>
+            <rect x="202" y="152" width="4" height="10" fill="#322921"/>
+            <rect x="42" y="52" width="5" height="15" fill="#322921"/>
+            <rect x="152" y="42" width="5" height="15" fill="#322921"/>
+            <rect x="80" y="200" width="30" height="10" fill="#28201a"/>
+            <rect x="82" y="202" width="10" height="4" fill="#322921"/>
+        </svg>`;
+        const caveBgImg = createRasterizedSVG(caveBgSVGStr, 512, 512);
+
+        const darkForestSVGStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" shape-rendering="crispEdges">
+            <rect x="0" y="0" width="100" height="100" fill="#040b16"/>
+            <!-- Far trees -->
+            <rect x="10" y="20" width="4" height="80" fill="#0b1b2e"/>
+            <rect x="30" y="10" width="5" height="90" fill="#0b1b2e"/>
+            <rect x="60" y="30" width="4" height="70" fill="#0b1b2e"/>
+            <rect x="80" y="5" width="6" height="95" fill="#0b1b2e"/>
+            <!-- Mid trees -->
+            <rect x="5" y="40" width="8" height="60" fill="#133045"/>
+            <rect x="35" y="25" width="10" height="75" fill="#133045"/>
+            <rect x="70" y="45" width="6" height="55" fill="#133045"/>
+            <rect x="85" y="20" width="12" height="80" fill="#133045"/>
+            <!-- Close trees -->
+            <rect x="-5" y="-10" width="15" height="110" fill="#0b3e34"/>
+            <rect x="20" y="-10" width="12" height="110" fill="#0b3e34"/>
+            <rect x="55" y="-10" width="14" height="110" fill="#0b3e34"/>
+            <rect x="90" y="-10" width="15" height="110" fill="#0b3e34"/>
+            <!-- Canopy -->
+            <rect x="0" y="0" width="100" height="30" fill="#113635" opacity="0.8"/>
+            <rect x="0" y="0" width="100" height="15" fill="#0b2827" opacity="0.9"/>
+        </svg>`;
+        const darkForestImg = new Image();
+        darkForestImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(darkForestSVGStr);
+
+        function loadStage(stageNumber) {
+            maxUnlockedStage = Math.max(maxUnlockedStage, stageNumber);
+            localStorage.setItem('maxUnlockedStage', maxUnlockedStage);
+            let rs = stageNumber + 12345;
+            function seededRandom() {
+                rs = (rs * 9301 + 49297) % 233280;
+                return rs / 233280;
+            }
+            
+            currentStage = stageNumber;
+            if (!gamePaused) playAmbientSound(currentStage);
+            if (currentStage > maxStage) currentStage = 1; // loop or win screen?
+            
+            // Adjust time of day based on stage
+            const fog = document.getElementById('fog-layer');
+            const sun = document.querySelector('.sun');
+            if (currentStage < 4) {
+                document.body.style.backgroundColor = "#87CEEB";
+                if (fog) {
+                    fog.style.background = 'linear-gradient(to top, rgba(135, 206, 235, 1) 20%, transparent 100%)';
+                }
+                const moon = document.querySelector('.moon');
+                if (moon) moon.style.display = 'none';
+                if (sun) sun.style.display = 'block';
+                document.querySelectorAll('.star').forEach(s => s.style.display = 'none');
+            } else if (currentStage === 4 || currentStage === 5) {
+                document.body.style.backgroundColor = "#d97736";
+                if (fog) {
+                    fog.style.background = 'linear-gradient(to top, rgba(217, 119, 54, 1) 20%, transparent 100%)';
+                }
+                const moon = document.querySelector('.moon');
+                if (moon) moon.style.display = 'none';
+                if (sun) sun.style.display = 'none';
+                document.querySelectorAll('.star').forEach(s => s.style.display = 'none');
+            } else {
+                document.body.style.backgroundColor = "#0c1218";
+                if (fog) {
+                    fog.style.background = 'linear-gradient(to top, #0c1218 20%, transparent 100%)';
+                }
+                const moon = document.querySelector('.moon');
+                if (moon) moon.style.display = 'block';
+                if (sun) sun.style.display = 'none';
+                document.querySelectorAll('.star').forEach(s => s.style.display = 'block');
+            }
+            
+            p.x = 50;
+            p.y = 100;
+            p.velocityX = 0;
+            p.velocityY = 0;
+            p.grounded = false;
+            cameraX = 0;
+            cameraY = 0;
+            stage8Phase = 0;
+            levelHeight = gameCanvas.height;
+            lavaY = gameCanvas.height; // only overriding for phase 2
+            
+            levelWidth = 1500 + (currentStage * 500); // Stage scales up
+            enemies = [];
+            projectiles = [];
+            waterPits = [];
+            movingPlatforms = [];
+            
+            if (currentStage >= 6 && currentStage <= 7) {
+                // Water Hazard or Lava (instant death)
+                waterPits.push({x: -2000, width: levelWidth + 4000});
+                
+                // Spawn moving platforms
+                let px = 250;
+                // Add a guaranteed platform at start so player doesn't instantly die
+                movingPlatforms.push({
+                    x: 0, y: gameCanvas.height - 100,
+                    width: 300, height: 20,
+                    startX: 0, startY: gameCanvas.height - 100,
+                    range: 0, velocityX: 0, velocityY: 0
+                });
+                
+                while (px < levelWidth - 400) {
+                    let pw = 150 + seededRandom() * 100;
+                    let isVertical = seededRandom() > 0.5;
+                    let range = 100 + seededRandom() * 100;
+                    let py = gameCanvas.height - 120 - seededRandom() * 200;
+                    
+                    // Prevent moving into the water (water surface is at gameCanvas.height - 60, ground at -100)
+                    if (isVertical) {
+                        let maxDown = py + range;
+                        if (maxDown > gameCanvas.height - 100) {
+                            py -= (maxDown - (gameCanvas.height - 100));
+                        }
+                    }
+                    
+                    movingPlatforms.push({
+                        x: px, y: py,
+                        width: pw, height: 20,
+                        startX: px, startY: py,
+                        range: range,
+                        velocityX: isVertical ? 0 : (seededRandom() > 0.5 ? 0.8 : -0.8),
+                        velocityY: isVertical ? (seededRandom() > 0.5 ? 0.8 : -0.8) : 0
+                    });
+                    
+                    if (currentStage >= 8) {
+                        px += pw + 120 + seededRandom() * 80;
+                    } else {
+                        px += pw + 80 + seededRandom() * 100;
+                    }
+                }
+                
+                // Add goal platform
+                movingPlatforms.push({
+                    x: levelWidth - 300, y: gameCanvas.height - 100,
+                    width: 400, height: 20,
+                    startX: levelWidth - 300, startY: gameCanvas.height - 100,
+                    range: 0, velocityX: 0, velocityY: 0
+                });
+                
+            } else if (currentStage === 8) {
+                stage8Phase = 1;
+                levelWidth = gameCanvas.width; // Fixed width to keep camera centered
+                
+                // Lava covering the whole bottom
+                waterPits.push({x: -2000, width: levelWidth + 4000});
+                
+                let bridgeWidth = levelWidth - 150;
+                
+                // The main Bridge
+                movingPlatforms.push({
+                    id: 'bridge',
+                    x: 0, y: gameCanvas.height - 100,
+                    width: bridgeWidth, height: 200, // extend to the ground
+                    startX: 0, startY: gameCanvas.height - 100,
+                    range: 0, velocityX: 0, velocityY: 0
+                });
+                
+                // Boss Platform
+                movingPlatforms.push({
+                    id: 'boss-plat',
+                    x: levelWidth / 2 - 150, y: gameCanvas.height - 400,
+                    width: 300, height: 20,
+                    startX: levelWidth / 2 - 150, startY: gameCanvas.height - 400,
+                    range: 0, velocityX: 0, velocityY: 0
+                });
+                
+                // Small indestructible block at far right
+                let blockX = levelWidth - 150;
+                let blockY = gameCanvas.height - 100;
+                movingPlatforms.push({
+                    id: 'safe-block',
+                    x: blockX, y: blockY,
+                    width: 150, height: 200,
+                    startX: blockX, startY: blockY,
+                    range: 0, velocityX: 0, velocityY: 0
+                });
+                
+                // Red button goes on the safe block
+                enemies.push({
+                    type: 'red-button',
+                    x: blockX + 50, y: blockY - 40,
+                    width: 50, height: 40,
+                    speedX: 0, speedY: 0,
+                    hit: false
+                });
+                
+                // Pre-generate vertical climbing platforms
+                levelHeight = 7000;
+                let py = blockY;
+                let basePx = blockX; // Start right on the block
+                let targetBasePx = levelWidth / 2; // center position
+                
+                for (let i = 0; i < 60; i++) {
+                    py -= (100 + seededRandom() * 20); // 100 to 120
+                    
+                    if (i < 8) {
+                        basePx -= 30;
+                    } else if (i < 25) {
+                        basePx -= 50;
+                    } else if (i < 40) {
+                        basePx += 30;
+                    } else {
+                        if (basePx > targetBasePx) basePx -= 40;
+                        if (basePx < targetBasePx) basePx += 40;
+                    }
+                    
+                    // Keep basePx within safe bounds before adding zigzag offset
+                    if (basePx < 130) basePx = 130;
+                    if (basePx > levelWidth - 280) basePx = levelWidth - 280;
+                    
+                    let px = basePx + (i % 2 === 0 ? 110 : -110) + (seededRandom() * 10);
+                    let pw = 130 + seededRandom() * 30;
+                    
+                    if (px < 0) px = 0;
+                    if (px + pw > levelWidth) px = levelWidth - pw;
+                    
+                    movingPlatforms.push({
+                        id: 'vert-plat',
+                        isActive: false,
+                        x: px, y: py,
+                        width: pw, height: 20,
+                        startX: px, startY: py,
+                        range: 0, velocityX: 0, velocityY: 0
+                    });
+                    
+                    if (i === 20 || i === 40) {
+                        enemies.push({
+                            type: 'goblin',
+                            x: px + pw / 2 - 25,
+                            y: py - 50,
+                            width: 50, height: 50,
+                            speedX: 1,
+                            speedY: 0,
+                            platformIndex: movingPlatforms.length - 1,
+                            hp: 2, maxHp: 2
+                        });
+                    }
+                }
+                
+                // Goal at top
+                let goalPw = 200;
+                let goalPx = targetBasePx - goalPw / 2;
+                if (goalPx < 0) goalPx = 0;
+                if (goalPx + goalPw > levelWidth) goalPx = levelWidth - goalPw;
+                
+                movingPlatforms.push({
+                    id: 'goal-plat',
+                    isActive: false,
+                    x: goalPx, y: py - 150,
+                    width: goalPw, height: 20,
+                    startX: goalPx, startY: py - 150,
+                    range: 0, velocityX: 0, velocityY: 0
+                });
+                
+            } else if (currentStage >= 4 && currentStage <= 5) {
+                let numPits = currentStage === 4 ? 3 : 5;
+                for (let i = 0; i < numPits; i++) {
+                    let pitWidth = 60 + seededRandom() * 40; // narrower pits so player can jump over
+                    // place pits evenly across the level
+                    let minX = 400 + (levelWidth - 800) * (i / numPits);
+                    let pitX = minX + seededRandom() * 100;
+                    waterPits.push({x: pitX, width: pitWidth});
+                }
+            }
+            
+            // Spawn Enemies
+            let numMaxEnemies = currentStage * 2;
+            if (currentStage === 4) numMaxEnemies += 2; // Add two more goblins
+            if (currentStage === 8) numMaxEnemies = 3; // Boss + 2 goblins
+            else if (currentStage === 7) numMaxEnemies = Math.floor(2 + seededRandom() * 2); // 2-3 goblins
+            else if (currentStage >= 6) numMaxEnemies = Math.floor(1 + seededRandom() * 2); // 1-2 goblins
+
+            for (let i = 0; i < numMaxEnemies; i++) {
+                let type = seededRandom() > 0.5 ? 'goblin' : 'bat';
+                if (currentStage === 1) type = 'goblin'; // mostly goblins on stage 1
+                if (currentStage >= 4) type = 'goblin'; // no bats on forest stages
+                if (currentStage === 8) type = i === 0 ? 'boss' : 'goblin';
+                
+                let ex = 600 + seededRandom() * (levelWidth - 1000);
+                let ey = gameCanvas.height - 100 - 50;
+                let platformIndex = -1;
+                
+                if (currentStage >= 6 && currentStage <= 7) {
+                    type = 'goblin'; 
+                    // Pick a random moving platform that isn't the start or end one
+                    if (movingPlatforms.length > 2) {
+                        platformIndex = 1 + Math.floor(seededRandom() * (movingPlatforms.length - 2));
+                        let plat = movingPlatforms[platformIndex];
+                        ex = plat.x + plat.width / 2;
+                        ey = plat.y - 50;
+                    }
+                } else {
+                    // Ensure enemies don't spawn over a pit
+                    if (type === 'goblin' && waterPits.length > 0) {
+                        let overPit = true;
+                        let tries = 0;
+                        while (overPit && tries < 100) {
+                            overPit = false;
+                            for (let pit of waterPits) {
+                                if (ex + 50 > pit.x - 20 && ex < pit.x + pit.width + 20) {
+                                    overPit = true;
+                                    ex = 600 + seededRandom() * (levelWidth - 1000);
+                                    break;
+                                }
+                            }
+                            tries++;
+                        }
+                    }
+                }
+                
+                if (type === 'boss') {
+                    enemies.push({
+                        type: 'boss',
+                        x: currentStage === 8 ? levelWidth / 2 - 60 : levelWidth - 600, 
+                        y: currentStage === 8 ? gameCanvas.height - 400 - 150 : gameCanvas.height - 100 - 150,
+                        width: 120, height: 150,
+                        hp: 15, maxHp: 15,
+                        speedX: currentStage === 8 ? 0 : -1,
+                        speedY: 0,
+                        dir: -1,
+                        attackTimer: Date.now()
+                    });
+                } else if (type === 'goblin') {
+                    enemies.push({
+                        type: 'goblin',
+                        x: ex, y: ey,
+                        width: 50, height: 50,
+                        speedX: (seededRandom() * 1 + 0.5) * (seededRandom()>0.5 ? 1 : -1),
+                        speedY: 0,
+                        dir: 1,
+                        platformIndex: platformIndex
+                    });
+                } else if (type === 'bat') {
+                    // ... existing bat spawn ...
+                    const startY = gameCanvas.height - 100 - 250 - seededRandom() * 100;
+                    enemies.push({
+                        type: 'bat',
+                        x: ex, y: startY,
+                        width: 40, height: 40,
+                        speedX: (seededRandom() * 0.8 + 0.5) * (seededRandom()>0.5 ? 1 : -1),
+                        speedY: 0,
+                        baseY: startY,
+                        timeOffset: seededRandom() * Math.PI * 2,
+                        dir: 1,
+                        lastShot: Date.now() + seededRandom() * 2000
+                    });
+                }
+            }
+            
+            if (currentStage === 5) {
+                for (let i = 0; i < 2; i++) {
+                    let ex = 600 + seededRandom() * (levelWidth - 1000);
+                    const startY = gameCanvas.height - 100 - 250 - seededRandom() * 100;
+                    enemies.push({
+                        type: 'bat',
+                        x: ex, y: startY,
+                        width: 40, height: 40,
+                        speedX: (seededRandom() * 0.8 + 0.5) * (seededRandom()>0.5 ? 1 : -1),
+                        speedY: 0,
+                        baseY: startY,
+                        timeOffset: seededRandom() * Math.PI * 2,
+                        dir: 1,
+                        lastShot: Date.now() + seededRandom() * 2000
+                    });
+                }
+            }
+        }
+
+        function getOptimalCanvasSize() {
+            let cw = window.innerWidth;
+            let ch = window.innerHeight;
+            const MAX_WIDTH = 1920;
+            const MAX_HEIGHT = 1080;
+            if (cw > MAX_WIDTH || ch > MAX_HEIGHT) {
+                const scale = Math.min(MAX_WIDTH / cw, MAX_HEIGHT / ch);
+                cw = Math.floor(cw * scale);
+                ch = Math.floor(ch * scale);
+            }
+            return { w: cw, h: ch };
+        }
+
+        function startGameStage1() {
+            document.getElementById('game-stage').classList.remove('hidden');
+            let menuWrapper = document.getElementById('menu-wrapper');
+            if (menuWrapper) menuWrapper.style.display = 'none';
+            document.getElementById('forest-container').style.display = 'none';
+            document.getElementById('sky-container').style.display = 'none';
+            let size = getOptimalCanvasSize();
+            gameCanvas.width = size.w;
+            gameCanvas.height = size.h;
+            stage1Active = true;
+            gamePaused = false;
+            document.getElementById('pause-menu').style.display = 'none';
+            showDamageEffect = 0;
+            toggleBGMPlayback(false);
+            
+            if (weatherState === 2) {
+                weatherState = 0;
+                if (typeof clearWeather === 'function') clearWeather();
+            }
+            
+            loadStage(currentStage);
+            
+            window.addEventListener('keydown', onKeyDown);
+            window.addEventListener('keyup', onKeyUp);
+            
+            if(gameLoopRAF) cancelAnimationFrame(gameLoopRAF);
+            gameLoop();
+        }
+
+        function stopGameStage1() {
+            stage1Active = false;
+            gamePaused = false;
+            document.getElementById('game-stage').classList.add('hidden');
+            document.getElementById('pause-menu').style.display = 'none';
+            stopAmbientSound();
+            toggleBGMPlayback(true);
+            let menuWrapper = document.getElementById('menu-wrapper');
+            if (menuWrapper) menuWrapper.style.display = 'flex';
+            document.getElementById('forest-container').style.display = 'block';
+            document.getElementById('sky-container').style.display = 'block';
+            
+            // Reset to night time for menu
+            document.body.style.backgroundColor = "#0c1218";
+            const fog = document.getElementById('fog-layer');
+            if (fog) fog.style.background = 'linear-gradient(to top, #0c1218 20%, transparent 100%)';
+            const moon = document.querySelector('.moon');
+            if (moon) moon.style.display = 'block';
+            const sun = document.querySelector('.sun');
+            if (sun) sun.style.display = 'none';
+            document.querySelectorAll('.star').forEach(s => s.style.display = 'block');
+            
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('keyup', onKeyUp);
+            if (gameLoopRAF) cancelAnimationFrame(gameLoopRAF);
+        }
+        
+        function togglePauseGame() {
+            if (!stage1Active) return;
+            gamePaused = !gamePaused;
+            if (gamePaused) {
+                document.getElementById('pause-menu').style.display = 'flex';
+                stopAmbientSound();
+                toggleBGMPlayback(true);
+            } else {
+                document.getElementById('pause-menu').style.display = 'none';
+                toggleBGMPlayback(false);
+                playAmbientSound(currentStage);
+            }
+        }
+        
+        document.getElementById('btn-pause-continue').addEventListener('click', togglePauseGame);
+        
+        document.getElementById('btn-pause-menu').addEventListener('click', () => {
+            doTransition(() => {
+                stopGameStage1();
+                topNav.classList.remove('hidden');
+            });
+        });
+        
+        let chestOpened = false;
+        document.getElementById('chest-container').addEventListener('click', () => {
+            if (chestOpened) return;
+            chestOpened = true;
+            
+            const container = document.getElementById('chest-container');
+            container.style.transform = "scale(1.2) translateY(-20px)";
+            
+            setTimeout(() => {
+                container.style.transform = "scale(1) translateY(0)";
+                document.getElementById('chest-closed').style.display = 'none';
+                document.getElementById('chest-open').style.display = 'block';
+                
+                setTimeout(() => {
+                    const popup = document.getElementById('reward-popup');
+                    popup.style.display = 'flex';
+                    // Trigger reflow for transition
+                    void popup.offsetWidth;
+                    popup.style.opacity = '1';
+                    popup.style.transform = 'translateY(0)';
+                    hasSlashingSkill = true;
+                }, 500);
+            }, 200);
+        });
+        
+        document.getElementById('btn-chest-continue').addEventListener('click', () => {
+            doTransition(() => {
+                document.getElementById('chest-menu').style.display = 'none';
+                chestOpened = false;
+                document.getElementById('chest-closed').style.display = 'block';
+                document.getElementById('chest-open').style.display = 'none';
+                
+                const popup = document.getElementById('reward-popup');
+                popup.style.display = 'none';
+                popup.style.opacity = '0';
+                popup.style.transform = 'translateY(20px)';
+                
+                gamePaused = false;
+                isTransitioning = false;
+                loadStage(currentStage + 1);
+            });
+        });
+
+        function onKeyDown(e) {
+            if (!stage1Active) return;
+            if (e.code === 'Escape') togglePauseGame();
+            if (gamePaused) return;
+
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = true;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = true;
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = true;
+            if (e.code === 'Space') keys.space = true;
+            if (e.code === 'Enter') keys.enter = true;
+        }
+
+        function onKeyUp(e) {
+            if (!stage1Active) return;
+            if (e.code === 'KeyA' || e.code === 'ArrowLeft') keys.a = false;
+            if (e.code === 'KeyD' || e.code === 'ArrowRight') keys.d = false;
+            if (e.code === 'KeyW' || e.code === 'ArrowUp') keys.w = false;
+            if (e.code === 'Space') keys.space = false;
+            if (e.code === 'Enter') keys.enter = false;
+        }
+
+        function gameLoop() {
+            if (!stage1Active) return;
+            const frameNow = Date.now();
+            
+            let size = getOptimalCanvasSize();
+            if (gameCanvas.width !== size.w || gameCanvas.height !== size.h) {
+                let deltaY = size.h - gameCanvas.height;
+                gameCanvas.width = size.w;
+                gameCanvas.height = size.h;
+                p.y += deltaY;
+                if (enemies) {
+                    for (let i = 0; i < enemies.length; i++) {
+                        enemies[i].y += deltaY;
+                        if (enemies[i].baseY !== undefined) enemies[i].baseY += deltaY;
+                    }
+                }
+                if (chests) {
+                    for (let i = 0; i < chests.length; i++) {
+                        chests[i].y += deltaY;
+                    }
+                }
+                if (projectiles) {
+                    for (let i = 0; i < projectiles.length; i++) {
+                        projectiles[i].y += deltaY;
+                    }
+                }
+            }
+            
+            if (!gamePaused) {
+                if (currentStage === 8 && !hasSeenBossDialogue) {
+                    let bossEnt = null;
+                    for (let eIdx = 0; eIdx < enemies.length; eIdx++) {
+                        if (enemies[eIdx].type === 'boss') {
+                            bossEnt = enemies[eIdx];
+                            break;
+                        }
+                    }
+                    if (bossEnt && p.grounded) {
+                        hasSeenBossDialogue = true;
+                        gamePaused = true;
+                        keys.a = false;
+                        keys.d = false;
+                        keys.w = false;
+                        
+                        storyCastle.style.backgroundColor = 'transparent';
+                        Array.from(storyCastle.children).forEach(child => {
+                            if (child.id !== 'dialogue-box') child.style.display = 'none';
+                        });
+                        
+                        storyCastle.classList.remove('hidden');
+                        currentLineIndex = 0;
+                        activeStoryLines = dict[currentLang].bossLines;
+                        useDialogueTransition = false;
+                        onDialogueComplete = () => {
+                            gamePaused = false;
+                        };
+                        showDialogueLine();
+                    }
+                }
+                
+                // Physics
+                const gravity = 0.8;
+                const friction = 0.8;
+                const groundY = gameCanvas.height - 100; // Floor level
+                
+                // Apply horizontal input
+                if (!isTransitioning) {
+                    if (keys.a) { p.velocityX -= 1.2; p.dir = -1; p.walkAnim += 0.2; if(Math.floor(p.walkAnim*10)%30 === 0) playSFX('walk'); }
+                    if (keys.d) { p.velocityX += 1.2; p.dir = 1; p.walkAnim += 0.2; if(Math.floor(p.walkAnim*10)%30 === 0) playSFX('walk'); }
+                }
+                
+                if (!keys.a && !keys.d || isTransitioning) {
+                    p.walkAnim = 0; // reset anim
+                }
+                
+                // Apply friction and limit speed
+                p.velocityX *= friction;
+                if (p.velocityX > p.speed) p.velocityX = p.speed;
+                if (p.velocityX < -p.speed) p.velocityX = -p.speed;
+                
+                // Slash Skill Logic
+                if (keys.space && hasSlashingSkill && Date.now() - lastSlashTime > 10000 && !isTransitioning) {
+                    lastSlashTime = Date.now();
+                    p.isAttacking = true;
+                    p.attackAnim = 0;
+                    playSFX('slash');
+                    projectiles.push({
+                        x: p.dir === 1 ? p.x + p.width : p.x - 30,
+                        y: p.y,
+                        width: 40, height: 60,
+                        speedX: p.dir * 8, // fast moving wave
+                        speedY: 0,
+                        type: 'slash-wave',
+                        dir: p.dir
+                    });
+                }
+                
+                // Attack logic
+                if (keys.enter && !p.isAttacking && !isTransitioning) {
+                    p.isAttacking = true;
+                    p.attackAnim = 0;
+                    playSFX('attack');
+                }
+                if (p.isAttacking) {
+                    p.attackAnim += 0.05; // Speed of swing
+                    if (p.attackAnim > Math.PI) {
+                        p.isAttacking = false;
+                        p.attackAnim = 0;
+                    }
+                }
+                
+                // Apply gravity
+                p.velocityY += gravity;
+                
+                // Update moving platforms
+                for (let m of movingPlatforms) {
+                    if (m.isActive === false) continue;
+                    m.x += m.velocityX;
+                    m.y += m.velocityY;
+                    if (m.range > 0) {
+                        if (Math.abs(m.x - m.startX) >= m.range) {
+                            m.velocityX *= -1;
+                            m.x += m.velocityX;
+                        }
+                        if (Math.abs(m.y - m.startY) >= m.range) {
+                            m.velocityY *= -1;
+                            m.y += m.velocityY;
+                        }
+                    }
+                }
+                
+                // Jump
+                if (keys.w && p.grounded && !isTransitioning) {
+                    p.velocityY = -p.jumpPower;
+                    p.grounded = false;
+                    keys.w = false; // require releasing key to jump again
+                    playSFX('jump');
+                }
+                
+                // Update positions
+                p.x += p.velocityX;
+                p.y += p.velocityY;
+                
+                // Track if p lands on a platform
+                let onPlatform = null;
+                for (let m of movingPlatforms) {
+                    if (m.isActive === false) continue;
+                    // Use generous intersection check to prevent falling through moving platforms
+                    let prevPlayerBottom = p.y + p.height - p.velocityY;
+                    let prevPlatformTop = m.y - m.velocityY;
+                    
+                    if (p.velocityY >= 0 && 
+                        p.y + p.height + 5 >= m.y && 
+                        prevPlayerBottom <= prevPlatformTop + 10 &&
+                        p.x + p.width > m.x && 
+                        p.x < m.x + m.width) {
+                        
+                        p.y = m.y - p.height;
+                        p.velocityY = 0;
+                        p.grounded = true;
+                        onPlatform = m;
+                        break;
+                    }
+                }
+                
+                if (onPlatform) {
+                    p.x += onPlatform.velocityX;
+                    p.y += onPlatform.velocityY;
+                }
+                
+                // Boundary checks (Horizontal)
+                if (cameraX < 0) cameraX = 0;
+                
+                // Prevent going left of camera
+                if (p.x < cameraX) {
+                    p.x = cameraX;
+                    p.velocityX = 0;
+                } 
+                // Prevent going past level end
+                else if (p.x + p.width > levelWidth) {
+                    p.x = levelWidth - p.width;
+                    p.velocityX = 0;
+                }
+                
+                let bossAlive = false;
+                for (let eIdx = 0; eIdx < enemies.length; eIdx++) {
+                    if (enemies[eIdx].type === 'boss' || enemies[eIdx].type === 'fire-boss') {
+                        bossAlive = true;
+                        break;
+                    }
+                }
+                let reachedGoal = false;
+                
+                if (currentStage === 8 && stage8Phase >= 2) {
+                    let goalPlat = null;
+                    for (let mIdx = 0; mIdx < movingPlatforms.length; mIdx++) {
+                        if (movingPlatforms[mIdx].id === 'goal-plat') {
+                            goalPlat = movingPlatforms[mIdx];
+                            break;
+                        }
+                    }
+                    if (goalPlat && p.x > goalPlat.x && p.x < goalPlat.x + goalPlat.width && p.y + p.height <= goalPlat.y) {
+                        reachedGoal = true;
+                    }
+                } else if (p.x > levelWidth - goalWidth - p.width/2 && !isTransitioning && !bossAlive && currentStage !== 8) {
+                    reachedGoal = true;
+                }
+                
+                if (reachedGoal && !isTransitioning) {
+                    isTransitioning = true;
+                    // Reached goal
+                    if (currentStage >= maxStage) {
+                        doTransition(() => {
+                            isTransitioning = false;
+                            
+                            gamePaused = true;
+                            keys.a = false;
+                            keys.d = false;
+                            keys.w = false;
+                            
+                            storyCastle.style.backgroundColor = '#1c1411';
+                            Array.from(storyCastle.children).forEach(child => {
+                                if (child.id === 'dialogue-box') return;
+                                if (child.id === 'story-knight' || child.id === 'story-princess' || child.id === 'story-cave-bg') {
+                                    child.style.display = 'block';
+                                } else {
+                                    child.style.display = 'none';
+                                }
+                            });
+                            const princessElCave = document.getElementById('story-princess');
+                            if(princessElCave) {
+                                princessElCave.style.right = '26%';
+                            }
+                            
+                            storyCastle.classList.remove('hidden');
+                            currentLineIndex = 0;
+                            activeStoryLines = dict[currentLang].endingLines;
+                            useDialogueTransition = true;
+                            
+                            // 1. After Cave Dialogue -> go to Castle Dialogue (Epilogue)
+                            onDialogueComplete = () => {
+                                storyCastle.classList.remove('hidden');
+                                storyCastle.style.backgroundColor = '#2c3e50';
+                                Array.from(storyCastle.children).forEach(child => {
+                                    if (child.id === 'dialogue-box') return;
+                                    if (['story-castle-bg', 'story-throne', 'story-king', 'story-knight', 'story-princess'].includes(child.id)) {
+                                        child.style.display = 'block';
+                                    } else {
+                                        child.style.display = 'none';
+                                    }
+                                });
+                                // Move princess a bit more to center/left so she doesn't overlap King
+                                const princessEl = document.getElementById('story-princess');
+                                if(princessEl) {
+                                    princessEl.style.right = '40%';
+                                }
+                                
+                                currentLineIndex = 0;
+                                activeStoryLines = dict[currentLang].epilogueLines;
+                                useDialogueTransition = true;
+                                
+                                // 2. After Castle Dialogue -> go to Outro
+                                onDialogueComplete = () => {
+                                    stopGameStage1();
+                                    storyCastle.classList.add('hidden');
+                                    const outroScreen = document.getElementById('outro-screen');
+                                    outroScreen.classList.remove('hidden');
+                                    
+                                    const texts = dict[currentLang].outroText;
+                                    const t1 = document.getElementById('outro-text-1');
+                                    const t2 = document.getElementById('outro-text-2');
+                                    const btnOutro = document.getElementById('btn-outro-return');
+                                    
+                                    t1.textContent = texts[0];
+                                    t2.textContent = texts[1];
+                                    t1.style.opacity = '0';
+                                    t2.style.opacity = '0';
+                                    btnOutro.style.opacity = '0';
+                                    btnOutro.style.display = 'block';
+                                    
+                                    setTimeout(() => {
+                                        t1.style.opacity = '1';
+                                    }, 1000);
+                                    setTimeout(() => {
+                                        t2.style.opacity = '1';
+                                    }, 3500);
+                                    setTimeout(() => {
+                                        btnOutro.style.opacity = '1';
+                                    }, 5500);
+                                    
+                                    btnOutro.onclick = () => {
+                                        doTransition(() => {
+                                            outroScreen.classList.add('hidden');
+                                            topNav.classList.remove('hidden');
+                                        });
+                                    };
+                                };
+                                showDialogueLine();
+                            };
+                            showDialogueLine();
+                        });
+                    } else if (currentStage === 2 && !hasSlashingSkill) {
+                        doTransition(() => {
+                            isTransitioning = false;
+                            document.getElementById('chest-menu').style.display = 'flex';
+                            gamePaused = true; 
+                        });
+                    } else {
+                        doTransition(() => {
+                            isTransitioning = false;
+                            loadStage(currentStage + 1);
+                        });
+                    }
+                }
+                
+                // Collision with ground
+                let overPit = false;
+                for (let pit of waterPits) {
+                    let footprintLeft = p.x + 20;
+                    let footprintRight = p.x + p.width - 20;
+                    if (footprintLeft > pit.x && footprintRight < pit.x + pit.width) {
+                        overPit = true;
+                        break;
+                    }
+                }
+                
+                if (p.y + p.height >= groundY && !overPit && !(currentStage >= 6 && currentStage <= 8)) {
+                    p.y = groundY - p.height;
+                    p.velocityY = 0;
+                    p.grounded = true;
+                } else if (!onPlatform) {
+                    p.grounded = false;
+                }
+                
+                // Death by falling into pit or lava
+                let deadByPit = p.y > gameCanvas.height && !isTransitioning;
+                let deadByLava = stage8Phase >= 2 && (p.y + p.height) > lavaY + 40 && !isTransitioning;
+                
+                if (deadByPit || deadByLava) {
+                    playSFX('damaged');
+                    showDamageEffect = 1.0;
+                    isTransitioning = true;
+                    doTransition(() => {
+                        isTransitioning = false;
+                        loadStage(currentStage);
+                    });
+                }
+                
+                if (stage8Phase >= 2 && !isTransitioning) {
+                    let safeBlock = null;
+                    for (let mIdx = 0; mIdx < movingPlatforms.length; mIdx++) {
+                        if (movingPlatforms[mIdx].id === 'safe-block') {
+                            safeBlock = movingPlatforms[mIdx];
+                            break;
+                        }
+                    }
+                    if (stage8Phase === 2 && safeBlock && p.y < safeBlock.y - 120) {
+                        stage8Phase = 3;
+                    }
+                    if (stage8Phase === 3) {
+                        lavaY -= 1.5; // Lava rises faster once player jumps up
+                    }
+                }
+                
+                // AABB checking
+                function checkAABB(r1, r2) {
+                    return (r1.x < r2.x + r2.width &&
+                            r1.x + r1.width > r2.x &&
+                            r1.y < r2.y + r2.height &&
+                            r1.y + r1.height > r2.y);
+                }
+                
+                // Update Enemies & Combat
+                let swordHitbox = null;
+                if (p.isAttacking && p.attackAnim > 0.5 && p.attackAnim < 2) {
+                    swordHitbox = {
+                        x: p.dir === 1 ? p.x + p.width : p.x - 60,
+                        y: p.y + 10,
+                        width: 60,
+                        height: 60
+                    };
+                }
+                
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    let e = enemies[i];
+                    
+                    if (e.platformIndex >= 0 && movingPlatforms[e.platformIndex] && movingPlatforms[e.platformIndex].isActive === false) continue;
+                    
+                    // Enemy logic
+                    if (e.type === 'goblin') {
+                        e.x += e.speedX;
+                        if (e.platformIndex >= 0 && e.platformIndex < movingPlatforms.length) {
+                            let plat = movingPlatforms[e.platformIndex];
+                            e.x += plat.velocityX;
+                            e.y = plat.y - e.height;
+                            if (e.x < plat.x) {
+                                e.x = plat.x;
+                                e.speedX *= -1;
+                            } else if (e.x + e.width > plat.x + plat.width) {
+                                e.x = plat.x + plat.width - e.width;
+                                e.speedX *= -1;
+                            }
+                        } else {
+                            e.y = groundY - 50; // enforce ground level
+                            
+                            // Check if hitting pit to turn around
+                            let hitPit = false;
+                            for (let pit of waterPits) {
+                                // Turn around if next step would fall into pit
+                                let nextXLeft = e.x + e.speedX;
+                                let nextXRight = e.x + e.width + e.speedX;
+                                if (e.speedX > 0 && nextXRight > pit.x && e.x < pit.x) hitPit = true;
+                                if (e.speedX < 0 && nextXLeft < pit.x + pit.width && e.x + e.width > pit.x + pit.width) hitPit = true;
+                            }
+                            
+                            // bounce on walls or near edges
+                            if (e.x < 0 || e.x > levelWidth - e.width || hitPit) {
+                                e.speedX *= -1;
+                            }
+                        }
+                    } else if (e.type === 'boss') {
+                        if (e.canFall) {
+                            e.speedY += gravity;
+                            e.y += e.speedY;
+                            if (e.y > lavaY) {
+                                enemies.splice(i, 1);
+                                continue;
+                            }
+                        }
+                        
+                        if (Date.now() - e.attackTimer > 2000 && !e.canFall) {
+                            e.attackTimer = Date.now();
+                            if (e.x + e.width > cameraX && e.x < cameraX + gameCanvas.width && e.y < cameraY + gameCanvas.height) { 
+                                // Boss shoots 3 slower fireballs spreading towards player
+                                const dx = (p.x + p.width/2) - (e.x + e.width/2);
+                                const dy = (p.y + p.height/2) - (e.y + e.height/2);
+                                const dist = Math.hypot(dx, dy);
+                                
+                                if (dist > 0) {
+                                    let dirX = dx / dist;
+                                    let dirY = dy / dist;
+                                    
+                                    // Base speed same as bat
+                                    let speed = 1.5; 
+                                    
+                                    // Spread angles
+                                    let angles = [-0.2, 0, 0.2];
+                                    
+                                    playSFX('fireball');
+                                    for(let angle of angles) {
+                                        // Rotate direction vector
+                                        let spreadDirX = dirX * Math.cos(angle) - dirY * Math.sin(angle);
+                                        let spreadDirY = dirX * Math.sin(angle) + dirY * Math.cos(angle);
+                                        
+                                        projectiles.push({
+                                            x: (e.speedX > 0 ? e.x + e.width - 25 : e.x + 10),
+                                            y: e.y + 15,
+                                            width: 16, height: 16,
+                                            speedX: spreadDirX * speed,
+                                            speedY: spreadDirY * speed,
+                                            type: 'fireball'
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    } else if (e.type === 'bat') {
+                        e.x += e.speedX;
+                        e.y = e.baseY + Math.sin(Date.now() / 300 + e.timeOffset) * 50;
+                        if (e.x < 0 || e.x > levelWidth - e.width) {
+                            e.speedX *= -1;
+                        }
+                        
+                        // Bat shoots fireballs
+                        if (Date.now() - e.lastShot > 3000) {
+                            e.lastShot = Date.now() + Math.random() * 2000;
+                            // Only shoot if bat is on screen
+                            if (e.x + e.width > cameraX && e.x < cameraX + gameCanvas.width) { 
+                                const dx = (p.x + p.width/2) - (e.x + e.width/2);
+                                const dy = (p.y + p.height/2) - (e.y + e.height/2);
+                                const dist = Math.hypot(dx, dy);
+                                if (dist > 0) {
+                                    playSFX('fireball');
+                                    projectiles.push({
+                                        x: e.x + e.width/2 - 8,
+                                        y: e.y + e.height/2 - 8,
+                                        width: 16, height: 16,
+                                        speedX: (dx / dist) * 4.5,
+                                        speedY: (dy / dist) * 4.5,
+                                        type: 'fireball'
+                                    });
+                                }
+                            }
+                        }
+                    } else if (e.type === 'fire-boss') {
+                        if (Date.now() - e.attackTimer > 1500 && stage8Phase === 1) {
+                            e.attackTimer = Date.now();
+                            if (e.x + e.width > cameraX && e.x < cameraX + gameCanvas.width) {
+                                const dx = (p.x + p.width/2) - (e.x + e.width/2);
+                                const dy = (p.y + p.height/2) - (e.y + e.height/2);
+                                const dist = Math.hypot(dx, dy);
+                                if (dist > 0) {
+                                    playSFX('fireball');
+                                    projectiles.push({
+                                        x: e.x + e.width/2 - 10,
+                                        y: e.y + e.height - 20,
+                                        width: 20, height: 20,
+                                        speedX: (dx / dist) * 6, // faster fireballs
+                                        speedY: (dy / dist) * 6,
+                                        type: 'fireball'
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    
+                    let triggerPhase2 = function(e) {
+                        if (stage8Phase === 1) {
+                            e.hit = true;
+                            stage8Phase = 2; // Trigger Phase 2
+                            // Remove boss platform and bridge
+                            for (let m = movingPlatforms.length - 1; m >= 0; m--) {
+                                if (movingPlatforms[m].id === 'bridge' || movingPlatforms[m].id === 'boss-plat') {
+                                    movingPlatforms.splice(m, 1);
+                                } else if (movingPlatforms[m].id === 'vert-plat' || movingPlatforms[m].id === 'goal-plat') {
+                                    movingPlatforms[m].isActive = true;
+                                }
+                            }
+                            // Let boss fall instead of removing
+                            for (let m = enemies.length - 1; m >= 0; m--) {
+                                if (enemies[m].type === 'boss' || enemies[m].type === 'fire-boss') {
+                                    enemies[m].canFall = true;
+                                }
+                            }
+                        }
+                    };
+                    
+                    // Sword Hitbox collision
+                    if (swordHitbox && checkAABB(swordHitbox, e)) {
+                        if (e.type === 'red-button') {
+                            triggerPhase2(e);
+                            continue;
+                        } else if (e.type === 'boss') {
+                            e.hp -= 2; // Sword does 2 damage
+                            if (e.hp <= 0) enemies.splice(i, 1);
+                        } else if (e.type !== 'red-button' && e.type !== 'fire-boss') {
+                            enemies.splice(i, 1);
+                        }
+                        continue;
+                    }
+
+                    // Slash Wave Hitbox collision
+                    let hitByWave = false;
+                    for (let proj of projectiles) {
+                        if (proj.type === 'slash-wave' && checkAABB(proj, e)) {
+                            hitByWave = true;
+                            break;
+                        }
+                    }
+                    if (hitByWave) {
+                        if (e.type === 'red-button') {
+                            triggerPhase2(e);
+                        } else if (e.type === 'boss') {
+                            e.hp -= 1; // Wave does 1 damage per frame it overlaps (very fast)
+                            if (e.hp <= 0) enemies.splice(i, 1);
+                        } else if (e.type !== 'red-button' && e.type !== 'fire-boss') {
+                            enemies.splice(i, 1);
+                        }
+                        continue;
+                    }
+                    
+                    // Player Body collision
+                    if (checkAABB(p, e)) {
+                         if (e.type === 'red-button') {
+                             // do not take damage from touching the button
+                         } else if (e.type === 'goblin' && p.velocityY > 0 && p.y + p.height < e.y + 30) {
+                             enemies.splice(i, 1);
+                             p.velocityY = -p.jumpPower * 0.8; // Bounce
+                             playSFX('jump');
+                         } else {
+                             // Hit by enemy -> restart to stage 1
+                             if (!isTransitioning) {
+                                 showDamageEffect = 1.0;
+                                 playSFX('damaged');
+                                 isTransitioning = true;
+                                 doTransition(() => {
+                                     isTransitioning = false;
+                                     loadStage(currentStage);
+                                 });
+                             }
+                         }
+                    }
+                }
+                
+                // Update Camera
+                if (currentStage === 8) {
+                    cameraX = Math.max(0, (levelWidth - gameCanvas.width) / 2);
+                } else {
+                    if (p.x > cameraX + gameCanvas.width / 2) {
+                        cameraX += (p.x - (cameraX + gameCanvas.width / 2)) * 0.1; 
+                    }
+                    if (cameraX > levelWidth - gameCanvas.width) {
+                        cameraX = Math.max(0, levelWidth - gameCanvas.width);
+                    }
+                }
+                
+                if (stage8Phase >= 2) {
+                    let targetCameraY = p.y - gameCanvas.height / 2;
+                    cameraY += (targetCameraY - cameraY) * 0.1;
+                } else {
+                    cameraY = 0;
+                }
+
+                // Update projectiles
+                if (projectiles) {
+                    for (let i = projectiles.length - 1; i >= 0; i--) {
+                        let proj = projectiles[i];
+                        proj.x += proj.speedX;
+                        proj.y += proj.speedY;
+
+                        // Collision with player
+                        if (proj.type === 'fireball' && checkAABB(p, proj)) {
+                            if (!isTransitioning) {
+                                playSFX('damaged');
+                                showDamageEffect = 1.0;
+                                isTransitioning = true;
+                                doTransition(() => {
+                                    isTransitioning = false;
+                                    loadStage(currentStage);
+                                });
+                            }
+                            proj.active = false;
+                        }
+                        
+                        if (proj.x < cameraX - 200 || proj.x > cameraX + gameCanvas.width + 200 || proj.y > cameraY + gameCanvas.height + 200 || proj.y < cameraY - 200) {
+                            proj.active = false;
+                        }
+                        
+                        if (proj.active === false) {
+                            projectiles.splice(i, 1);
+                        }
+                    }
+                }
+            }
+            
+            let renderGroundY = gameCanvas.height - 100; // redefine for rendering
+            
+            // Render
+            gctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+            
+            // Draw Sky Background for all stages based on time
+            if (currentStage === 8) {
+                // Realistic cave background
+                let numTilesX = Math.ceil(gameCanvas.width / 512) + 1;
+                let numTilesY = Math.ceil(gameCanvas.height / 512) + 1;
+                let bgOffsetX = -(cameraX * 0.2) % 512;
+                let bgOffsetY = -(cameraY * 0.2) % 512;
+                if (bgOffsetX > 0) bgOffsetX -= 512;
+                if (bgOffsetY > 0) bgOffsetY -= 512;
+
+                for (let x = -1; x < numTilesX; x++) {
+                    for (let y = -1; y < numTilesY; y++) {
+                        gctx.drawImage(caveBgImg, bgOffsetX + x * 512, bgOffsetY + y * 512, 512, 512);
+                    }
+                }
+            } else if (currentStage < 4) {
+                // Clear blue sky morning
+                gctx.fillStyle = "#87CEEB"; 
+                gctx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+                
+                // Draw a simple sun
+                gctx.fillStyle = "#FFD700";
+                gctx.beginPath();
+                gctx.arc(gameCanvas.width * 0.8, gameCanvas.height * 0.2, 50, 0, Math.PI * 2);
+                gctx.fill();
+
+                // Draw some clouds
+                for (let i = 0; i < 5; i++) {
+                    let cx = ((Date.now() / (50 + i * 10)) + i * 300) % (gameCanvas.width + 200) - 100;
+                    let cy = 50 + (i * 30);
+                    gctx.drawImage(cloudImg, cx, cy, 128, 64);
+                }
+            } else if (currentStage === 4 || currentStage === 5) {
+                // Sunset sky
+                gctx.fillStyle = "#d97736"; 
+                gctx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+                // Draw some clouds (no sun)
+                for (let i = 0; i < 5; i++) {
+                    let cx = ((Date.now() / (50 + i * 10)) + i * 300) % (gameCanvas.width + 200) - 100;
+                    let cy = 50 + (i * 30);
+                    gctx.drawImage(cloudImg, cx, cy, 128, 64);
+                }
+            } else {
+                // Night sky
+                gctx.fillStyle = "#0c1218"; // Dark blue-black
+                gctx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+                
+                // Moon
+                gctx.fillStyle = "#fef08a";
+                gctx.beginPath();
+                gctx.arc(gameCanvas.width * 0.8, gameCanvas.height * 0.2, 40, 0, Math.PI * 2);
+                gctx.fill();
+
+                // Non-blinking stars
+                gctx.fillStyle = "#ffffff";
+                const numStars = 50;
+                for (let i = 0; i < numStars; i++) {
+                    // pseudo-random but consistent
+                    let sx = (Math.sin(i * 123.45) * 0.5 + 0.5) * gameCanvas.width;
+                    let sy = (Math.cos(i * 67.89) * 0.5 + 0.5) * (gameCanvas.height * 0.6);
+                    let sr = 1 + (Math.sin(i * 42) * 0.5 + 0.5) * 1.5;
+                    gctx.beginPath();
+                    gctx.arc(sx, sy, sr, 0, Math.PI * 2);
+                    gctx.fill();
+                }
+                
+                // Draw some dark clouds
+                gctx.globalAlpha = 0.5;
+                for (let i = 0; i < 4; i++) {
+                    let cx = ((Date.now() / (70 + i * 15)) + i * 200) % (gameCanvas.width + 200) - 100;
+                    let cy = 60 + (i * 40);
+                    gctx.drawImage(cloudImg, cx, cy, 140, 70);
+                }
+                gctx.globalAlpha = 1.0;
+            }
+            
+            // Apply Damage Effect (Red flash)
+            if (showDamageEffect > 0) {
+                gctx.fillStyle = `rgba(255, 0, 0, ${showDamageEffect})`;
+                gctx.fillRect(0, 0, gameCanvas.width, gameCanvas.height);
+                showDamageEffect -= 0.05;
+            }
+            
+            gctx.save();
+            gctx.translate(-cameraX, -cameraY);
+            
+            // Use global currentWeatherType to determine weather
+            let treeClass = "";
+            if (currentWeatherType === 'snowflakes') treeClass = 'snowy';
+            if (currentWeatherType === 'fire') treeClass = 'burning';
+            
+            // Ground
+            if (treeClass === 'snowy') {
+                gctx.fillStyle = "#cbd5e1"; // Snow color
+            } else if (treeClass === 'burning') {
+                gctx.fillStyle = "#1a1a1a"; // Burnt ground
+            } else if (currentStage >= 4) {
+                gctx.fillStyle = "#124220"; // Darker Forest base
+            } else {
+                gctx.fillStyle = "#228B22"; // Forest Green base
+            }
+            gctx.fillRect(0, renderGroundY, levelWidth, gameCanvas.height - renderGroundY);
+            
+            // Render water pits
+            for (let pit of waterPits) {
+                if (pit.x + pit.width < cameraX || pit.x > cameraX + gameCanvas.width) continue;
+                
+                let pitTop = renderGroundY;
+                let pitHeight = gameCanvas.height - renderGroundY;
+                if (stage8Phase >= 2) {
+                    pitTop = lavaY;
+                    pitHeight = 10000; 
+                }
+                
+                // Pit background (empty dark hole)
+                gctx.fillStyle = "#0b1b2e";
+                gctx.fillRect(pit.x, pitTop, pit.width, pitHeight);
+                // Water
+                gctx.fillStyle = currentStage === 8 ? "#ff4500" : "#0284c7"; // Lava on stage 8
+                gctx.fillRect(pit.x, pitTop + 40, pit.width, pitHeight);
+                
+                // Animated Water Surface
+                gctx.fillStyle = currentStage === 8 ? "#ff8c00" : "#38bdf8";
+                let waveOffset = Math.sin(Date.now() / 300 + pit.x) * 5;
+                gctx.fillRect(pit.x, pitTop + 35 + waveOffset, pit.width, 10);
+            }
+            
+            // Render Moving Platforms
+            gctx.fillStyle = "#654321"; // Brown wood/dirt block
+            for (let m of movingPlatforms) {
+                if (m.isActive === false) continue;
+                if (m.x + m.width < cameraX || m.x > cameraX + gameCanvas.width) continue;
+                gctx.fillRect(m.x, m.y, m.width, m.height);
+                gctx.fillStyle = "#3e2723"; // Darker trim
+                gctx.fillRect(m.x, m.y + m.height - 5, m.width, 5);
+                gctx.fillStyle = "#654321";
+            }
+            
+            // Apply filtering for trees
+            let currentPineImg = pineImg;
+            if (treeClass === 'snowy') {
+                currentPineImg = pineSnowyImg;
+            } else if (treeClass === 'burning') {
+                currentPineImg = pineBurningImg;
+            }
+            
+            // Blocky Pine Trees
+            function drawPineTree(tx, ty, width, height) {
+                gctx.drawImage(currentPineImg, tx, ty - height, width, height);
+            }
+            
+            // Draw trees across the level
+            const numTrees = Math.floor(levelWidth / 150);
+            for (let i = 0; i < numTrees; i++) {
+                let tx1 = 50 + i * 180;
+                let tx2 = 120 + i * 180;
+                
+                let inPit1 = false;
+                let inPit2 = false;
+                for (let pIdx = 0; pIdx < waterPits.length; pIdx++) {
+                    const pit = waterPits[pIdx];
+                    if (tx1 + 55 > pit.x && tx1 + 55 < pit.x + pit.width) inPit1 = true;
+                    if (tx2 + 40 > pit.x && tx2 + 40 < pit.x + pit.width) inPit2 = true;
+                }
+                
+                if (!inPit1 && tx1 + 110 > cameraX && tx1 < cameraX + gameCanvas.width) drawPineTree(tx1, renderGroundY, 110, 160);
+                if (!inPit2 && tx2 + 80 > cameraX && tx2 < cameraX + gameCanvas.width) drawPineTree(tx2, renderGroundY, 80, 130);
+            }
+            
+            let bossAlive = false;
+            for (let eIdx = 0; eIdx < enemies.length; eIdx++) {
+                if (enemies[eIdx].type === 'boss' || enemies[eIdx].type === 'fire-boss') {
+                    bossAlive = true;
+                    break;
+                }
+            }
+            if (!bossAlive && currentStage !== 8 || currentStage === 8 && stage8Phase >= 2) {
+                gctx.save();
+                let portalPulse = 1.0 + 0.1 * Math.sin(Date.now() / 200);
+                
+                let goalX = levelWidth - goalWidth/2;
+                let goalY = renderGroundY - 100;
+                
+                if (currentStage === 8 && stage8Phase >= 2) {
+                    let goalPlat = null;
+                    for (let mIdx = 0; mIdx < movingPlatforms.length; mIdx++) {
+                        if (movingPlatforms[mIdx].id === 'goal-plat') {
+                            goalPlat = movingPlatforms[mIdx];
+                            break;
+                        }
+                    }
+                    if (goalPlat) {
+                        goalX = goalPlat.x + goalPlat.width / 2;
+                        goalY = goalPlat.y - 120;
+                    }
+                }
+                
+                gctx.translate(goalX, goalY);
+                if (currentStage === 8) {
+                    gctx.drawImage(princessImg, -50, -50, 100, 100);
+                } else {
+                    gctx.scale(portalPulse, portalPulse);
+                    gctx.drawImage(portalImg, -75, -150, 150, 250);
+                }
+                gctx.restore();
+            }
+            
+            // Draw Enemies
+            for (let e of enemies) {
+                if (e.x + e.width < cameraX || e.x > cameraX + gameCanvas.width) continue;
+                if (e.platformIndex >= 0 && movingPlatforms[e.platformIndex] && movingPlatforms[e.platformIndex].isActive === false) continue;
+                gctx.save();
+                gctx.translate(e.x + e.width/2, e.y + e.height/2);
+                let dir = e.speedX > 0 ? 1 : -1;
+                gctx.scale(dir, 1);
+                
+                if (e.type === 'goblin') {
+                    let yBounce = Math.abs(Math.sin(Date.now() / 150)) * 5;
+                    gctx.drawImage(goblinImg, -e.width/2, -e.height/2 - yBounce, e.width, e.height);
+                } else if (e.type === 'red-button') {
+                    // Draw stone base
+                    gctx.fillStyle = "#7f8c8d";
+                    gctx.fillRect(-e.width/2, 0, e.width, e.height/2);
+                    gctx.fillStyle = "#95a5a6";
+                    gctx.fillRect(-e.width/2 + 5, 5, e.width - 10, e.height/2 - 10);
+                    
+                    // Draw wooden handle
+                    gctx.save();
+                    gctx.fillStyle = "#8B4513";
+                    if (e.hit) {
+                        gctx.rotate(Math.PI / 4);
+                        gctx.fillRect(-5, -e.height*0.8, 10, e.height*0.8);
+                    } else {
+                        gctx.rotate(-Math.PI / 4);
+                        gctx.fillRect(-5, -e.height*0.8, 10, e.height*0.8);
+                    }
+                    gctx.restore();
+                } else if (e.type === 'fire-boss') {
+                    let yBounce = Math.abs(Math.sin(Date.now() / 300)) * 10;
+                    gctx.drawImage(fireBossImg, -e.width/2, -e.height/2 - yBounce, e.width, e.height);
+                } else if (e.type === 'boss') {
+                    // Draw Skeleton Wizard Boss
+                    let yBounce = Math.abs(Math.sin(Date.now() / 200)) * 10;
+                    if (Date.now() - e.attackTimer < 300) {
+                        gctx.drawImage(bossAttackImg, -e.width/2, -e.height/2 - yBounce, e.width, e.height);
+                    } else {
+                        gctx.drawImage(bossImg, -e.width/2, -e.height/2 - yBounce, e.width, e.height);
+                    }
+                } else {
+                    let flapScale = 0.8 + 0.2 * Math.sin(Date.now() / 50);
+                    gctx.scale(1, flapScale);
+                    gctx.drawImage(batImg, -e.width/2, -e.height/2, e.width, e.height);
+                }
+                gctx.restore();
+            }
+            
+            // Draw Projectiles
+            if (projectiles) {
+                for (let proj of projectiles) {
+                    if (proj.x + proj.width < cameraX || proj.x > cameraX + gameCanvas.width) continue;
+                    if (proj.type === 'fireball' && fireballImg) {
+                        gctx.drawImage(fireballImg, proj.x, proj.y, proj.width, proj.height);
+                    } else if (proj.type === 'slash-wave') {
+                        gctx.save();
+                        gctx.translate(proj.x + proj.width/2, proj.y + proj.height/2);
+                        gctx.scale(proj.dir, 1);
+                        gctx.fillStyle = "rgba(255, 150, 150, 0.8)";
+                        gctx.beginPath();
+                        gctx.ellipse(0, 0, proj.width/2, proj.height/2, 0, -Math.PI/2, Math.PI/2);
+                        gctx.fill();
+                        gctx.fillStyle = "rgba(255, 0, 0, 0.8)";
+                        gctx.beginPath();
+                        gctx.ellipse(0, 0, proj.width/3, proj.height/1.5, 0, -Math.PI/2, Math.PI/2);
+                        gctx.fill();
+                        gctx.restore();
+                    }
+                }
+            }
+
+            // Draw Player
+            gctx.save();
+            
+            // Animation offset
+            let yOffset = 0;
+            if (p.velocityX !== 0 && p.grounded) {
+                yOffset = Math.sin(p.walkAnim) * 5; // Bobbing up and down
+            }
+            
+            // Move to player center for flipping
+            gctx.translate(p.x + p.width/2, p.y + p.height/2 + yOffset - (!p.grounded ? 5 : 0)); // hop if not grounded
+            gctx.scale(p.dir, 1);
+            
+            gctx.drawImage(knightImg, -p.width/2, -p.height/2, p.width, p.height);
+            
+            gctx.save();
+            let swordAngle = 0;
+            if (p.isAttacking) {
+                // Swing down
+                swordAngle = Math.sin(p.attackAnim) * (Math.PI / 1.5);
+            }
+            // Pivot at hand
+            let pivotX = (18 / 24) * p.width - p.width/2;
+            let pivotY = (18 / 24) * p.height - p.height/2;
+            gctx.translate(pivotX, pivotY);
+            gctx.rotate(swordAngle);
+            gctx.drawImage(swordImg, -p.width/2 - pivotX, -p.height/2 - pivotY, p.width, p.height);
+            gctx.restore();
+            
+            gctx.restore();
+            
+            gctx.restore(); // restore camera translation
+            
+            // Draw HUD
+            gctx.textAlign = "left";
+            gctx.font = "24px 'Courier New', Courier, monospace";
+            gctx.fillStyle = "black";
+            gctx.fillText("Stage: " + currentStage, 22, 42);
+            gctx.fillStyle = "#f1c40f";
+            gctx.fillText("Stage: " + currentStage, 20, 40);
+            
+            if (currentStage === 8) {
+                let clueText = stage8Phase < 2 ? "Find a way to defeat the Skeleton Wizard" : "Go up quickly and save the princess!";
+                gctx.textAlign = "right";
+                gctx.font = "bold 22px 'Courier New', Courier, monospace";
+                gctx.fillStyle = "black";
+                gctx.fillText(clueText, gameCanvas.width - 18, 42);
+                gctx.fillStyle = "#3498db";
+                gctx.fillText(clueText, gameCanvas.width - 20, 40);
+                gctx.textAlign = "left";
+            }
+            
+            if (hasSlashingSkill) {
+                const now = Date.now();
+                const cooldown = 10000;
+                let isReady = now - lastSlashTime > cooldown;
+                
+                gctx.save();
+                gctx.translate(20, 50);
+                
+                // Draw grey sword icon (cooldown state)
+                gctx.fillStyle = "#95a5a6";
+                gctx.fillRect(24, 10, 4, 18);
+                gctx.fillStyle = "#bdc3c7";
+                gctx.fillRect(16, 28, 20, 4);
+                gctx.fillStyle = "#7f8c8d";
+                gctx.fillRect(22, 32, 8, 12);
+                
+                // Cooldown progress (colored sword filling up)
+                let ratio = isReady ? 1 : ((now - lastSlashTime) / cooldown);
+                
+                gctx.save();
+                gctx.beginPath();
+                gctx.rect(0, 48 - (48 * ratio), 48, 48 * ratio);
+                gctx.clip();
+                
+                // Draw colored sword icon (ready state)
+                gctx.fillStyle = "#e74c3c";
+                gctx.fillRect(24, 10, 4, 18);
+                gctx.fillStyle = "#ecf0f1";
+                gctx.fillRect(16, 28, 20, 4);
+                gctx.fillStyle = "#f1c40f";
+                gctx.fillRect(22, 32, 8, 12);
+                
+                gctx.restore();
+                
+                gctx.restore();
+            }
+            
+            gameLoopRAF = requestAnimationFrame(gameLoop);
+        }
+
+        // --- EXISTING ECOSYSTEM LOGIC ---
+        const canvas = document.getElementById('canvas');
+        if (canvas) canvas.remove(); // Remove canvas entirely for performance
+        const forestContainer = document.getElementById('forest-container');
+        const skyContainer = document.getElementById('sky-container');
+
+        function random(min, max) { return Math.random() * (max - min) + min; }
+
+        function generateSky() {
+            for (let i = 0; i < 150; i++) {
+                const s = document.createElement('div');
+                s.className = 'star';
+                s.style.width = s.style.height = random(1, 3) + 'px';
+                s.style.left = random(0, 100) + 'vw';
+                s.style.top = random(0, 70) + 'vh';
+                skyContainer.appendChild(s);
+            }
+
+            const pixelCloudSVG = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 16" width="100%" height="100%" shape-rendering="crispEdges">
+                <rect x="8" y="2" width="6" height="2" fill="#ffffff"/>
+                <rect x="14" y="0" width="8" height="2" fill="#ffffff"/>
+                <rect x="22" y="2" width="6" height="2" fill="#ffffff"/>
+                <rect x="4" y="4" width="26" height="2" fill="#ffffff"/>
+                <rect x="2" y="6" width="30" height="4" fill="#ffffff"/>
+                <rect x="4" y="10" width="28" height="2" fill="#e2e8f0"/>
+                <rect x="6" y="12" width="24" height="2" fill="#cbd5e1"/>
+                <rect x="10" y="14" width="16" height="2" fill="#94a3b8"/>
+            </svg>`;
+
+            for (let i = 0; i < 6; i++) {
+                const c = document.createElement('div');
+                c.className = 'cloud';
+                c.innerHTML = pixelCloudSVG;
+                
+                const scale = random(0.8, 1.6);
+                c.style.width = (100 * scale) + 'px';
+                c.style.height = (50 * scale) + 'px';
+                
+                c.style.top = random(5, 35) + 'vh';
+                c.style.setProperty('--d', random(50, 100) + 's');
+                c.style.animationDelay = random(-100, 0) + 's';
+                skyContainer.appendChild(c);
+            }
+        }
+        generateSky();
+
+        function plantEcosystem() {
+            forestContainer.innerHTML = ''; 
+
+            const vectorMountainSVG = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 20" width="100%" height="100%" shape-rendering="crispEdges">
+                <rect x="12" y="2" width="2" height="18" class="mnt-rock-4"/>
+                <rect x="11" y="4" width="4" height="16" class="mnt-rock-4"/>
+                <rect x="9" y="6" width="8" height="14" class="mnt-rock-4"/>
+                <rect x="7" y="8" width="12" height="12" class="mnt-rock-4"/>
+                <rect x="22" y="8" width="2" height="12" class="mnt-rock-4"/>
+                <rect x="5" y="10" width="16" height="10" class="mnt-rock-4"/>
+                <rect x="21" y="10" width="4" height="10" class="mnt-rock-4"/>
+                <rect x="3" y="12" width="24" height="8" class="mnt-rock-4"/>
+                <rect x="1" y="14" width="28" height="6" class="mnt-rock-4"/>
+                <rect x="0" y="16" width="32" height="4" class="mnt-rock-4"/>
+                <rect x="13" y="3" width="1" height="17" class="mnt-rock-3"/>
+                <rect x="12" y="5" width="3" height="15" class="mnt-rock-3"/>
+                <rect x="11" y="7" width="6" height="13" class="mnt-rock-3"/>
+                <rect x="9" y="9" width="10" height="11" class="mnt-rock-3"/>
+                <rect x="23" y="9" width="1" height="11" class="mnt-rock-3"/>
+                <rect x="7" y="11" width="14" height="9" class="mnt-rock-3"/>
+                <rect x="22" y="11" width="3" height="9" class="mnt-rock-3"/>
+                <rect x="5" y="13" width="22" height="7" class="mnt-rock-3"/>
+                <rect x="3" y="15" width="26" height="5" class="mnt-rock-3"/>
+                <rect x="1" y="17" width="30" height="3" class="mnt-rock-3"/>
+                <rect x="11" y="4" width="1" height="16" class="mnt-rock-2"/>
+                <rect x="9" y="6" width="2" height="14" class="mnt-rock-2"/>
+                <rect x="7" y="8" width="3" height="12" class="mnt-rock-2"/>
+                <rect x="5" y="10" width="4" height="10" class="mnt-rock-2"/>
+                <rect x="3" y="12" width="5" height="8" class="mnt-rock-2"/>
+                <rect x="1" y="14" width="6" height="6" class="mnt-rock-2"/>
+                <rect x="0" y="16" width="8" height="4" class="mnt-rock-2"/>
+                <rect x="22" y="8" width="1" height="12" class="mnt-rock-2"/>
+                <rect x="21" y="10" width="1" height="10" class="mnt-rock-2"/>
+                <rect x="13" y="14" width="3" height="6" class="mnt-rock-2"/>
+                <rect x="17" y="16" width="2" height="4" class="mnt-rock-2"/>
+                <rect x="12" y="2" width="2" height="4" class="mnt-rock-1"/>
+                <rect x="11" y="4" width="3" height="3" class="mnt-rock-1"/>
+                <rect x="9" y="6" width="4" height="2" class="mnt-rock-1"/>
+                <rect x="11" y="8" width="2" height="2" class="mnt-rock-1"/>
+                <rect x="10" y="10" width="1" height="2" class="mnt-rock-1"/>
+                <rect x="22" y="8" width="2" height="3" class="mnt-rock-1"/>
+                <rect x="21" y="10" width="3" height="2" class="mnt-rock-1"/>
+                <rect x="23" y="12" width="1" height="2" class="mnt-rock-1"/>
+                <rect x="12" y="2" width="1" height="3" class="mnt-snow"/>
+                <rect x="11" y="4" width="1" height="2" class="mnt-snow"/>
+                <rect x="9" y="6" width="1" height="2" class="mnt-snow"/>
+                <rect x="13" y="5" width="1" height="1" class="mnt-snow"/>
+                <rect x="10" y="7" width="1" height="2" class="mnt-snow"/>
+                <rect x="22" y="8" width="1" height="2" class="mnt-snow"/>
+                <rect x="21" y="10" width="1" height="1" class="mnt-snow"/>
+                <rect x="22" y="11" width="1" height="1" class="mnt-snow"/>
+            </svg>`;
+
+            const m1 = document.createElement('div');
+            m1.classList.add('mountain', 'm1');
+            m1.innerHTML = vectorMountainSVG;
+            forestContainer.appendChild(m1);
+
+            const vectorCastleSVG = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 20" width="100%" height="100%" shape-rendering="crispEdges">
+                <rect x="2" y="8" width="6" height="12" class="cst-base"/>
+                <rect x="24" y="8" width="6" height="12" class="cst-base"/>
+                <rect x="8" y="12" width="16" height="8" class="cst-dark"/>
+                <rect x="12" y="4" width="8" height="8" class="cst-base"/>
+                <rect x="2" y="7" width="1" height="1" class="cst-light"/>
+                <rect x="4" y="7" width="1" height="1" class="cst-light"/>
+                <rect x="7" y="7" width="1" height="1" class="cst-light"/>
+                <rect x="24" y="7" width="1" height="1" class="cst-light"/>
+                <rect x="27" y="7" width="1" height="1" class="cst-light"/>
+                <rect x="29" y="7" width="1" height="1" class="cst-light"/>
+                <rect x="12" y="3" width="1" height="1" class="cst-light"/>
+                <rect x="15" y="3" width="2" height="1" class="cst-light"/>
+                <rect x="19" y="3" width="1" height="1" class="cst-light"/>
+                <rect x="14" y="15" width="4" height="5" class="cst-door"/>
+                <rect x="15" y="14" width="2" height="1" class="cst-door"/>
+                <rect x="4" y="10" width="2" height="2" class="cst-door"/>
+                <rect x="26" y="10" width="2" height="2" class="cst-door"/>
+                <rect x="15" y="7" width="2" height="2" class="cst-door"/>
+            </svg>`;
+
+            const c1 = document.createElement('div');
+            c1.classList.add('castle', 'c1');
+            c1.innerHTML = vectorCastleSVG;
+            forestContainer.appendChild(c1);
+
+            const fogLayer = document.createElement('div');
+            fogLayer.classList.add('fog-layer');
+            fogLayer.id = 'fog-layer';
+            forestContainer.appendChild(fogLayer);
+
+            const pixelGrassDataURI = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 5' width='40' height='20' shape-rendering='crispEdges'><rect x='1' y='1' width='2' height='4' fill='%232d6a4f'/><rect x='4' y='0' width='2' height='5' fill='%2340916c'/><rect x='7' y='2' width='2' height='3' fill='%231b4332'/><rect x='0' y='4' width='10' height='1' fill='%23081c15'/></svg>`;
+
+            const pixelPineSVG = `
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 11 16" width="100%" height="100%" shape-rendering="crispEdges">
+                <rect class="leaf-dark" x="5" y="0" width="1" height="2" fill="#0f5132"/>
+                <rect class="leaf-light" x="4" y="2" width="3" height="2" fill="#198754"/>
+                <rect class="leaf-dark" x="3" y="4" width="5" height="2" fill="#0f5132"/>
+                <rect class="leaf-light" x="2" y="6" width="7" height="2" fill="#198754"/>
+                <rect class="leaf-dark" x="3" y="8" width="5" height="2" fill="#0f5132"/>
+                <rect class="leaf-light" x="1" y="10" width="9" height="2" fill="#198754"/>
+                <rect class="leaf-dark" x="0" y="12" width="11" height="2" fill="#0f5132"/>
+                <rect class="trunk" x="4" y="14" width="3" height="2" fill="#4a2e15"/>
+            </svg>`;
+
+            const rows = [
+                { count: 18, bottom: 15, width: 45, brightness: 0.3, offset: -2 },
+                { count: 14, bottom: 6, width: 70, brightness: 0.6, offset: 1 },
+                { count: 10, bottom: -5, width: 110, brightness: 1.0, offset: 0 }
+            ];
+
+            rows.forEach(row => {
+                const grassLayer = document.createElement('div');
+                grassLayer.classList.add('grass-layer');
+                grassLayer.style.bottom = (row.bottom - 2) + 'vh'; 
+                grassLayer.style.height = (row.width * 0.4) + 'px'; 
+                grassLayer.style.backgroundImage = `url("${pixelGrassDataURI}")`;
+                grassLayer.style.backgroundSize = `auto 100%`;
+                grassLayer.style.setProperty('--base-brightness', row.brightness);
+                forestContainer.appendChild(grassLayer);
+
+                const spacing = 100 / (row.count - 1); 
+                for (let i = 0; i < row.count; i++) {
+                    const tree = document.createElement('div');
+                    tree.classList.add('tree');
+                    tree.innerHTML = pixelPineSVG;
+                    
+                    const treeLeftPos = ((i * spacing) + row.offset);
+                    tree.style.left = treeLeftPos + 'vw';
+                    tree.style.bottom = row.bottom + 'vh';
+                    tree.style.width = row.width + 'px';
+                    tree.style.height = (row.width * 1.45) + 'px'; 
+                    tree.style.setProperty('--base-brightness', row.brightness);
+                    
+                    forestContainer.appendChild(tree);
+                }
+            });
+        }
+        
+        plantEcosystem();
+
+        // --- CLEAR LOGIC ---
+        let currentWeatherType = 'clear';
+
+        function updateTheme(weather) {
+            const root = document.documentElement;
+            root.style.setProperty('--theme-primary', '#fef08a');
+            root.style.setProperty('--theme-secondary', '#fde047');
+        }
+
+        function clearWeather() {
+            currentWeatherType = 'clear';
+            updateTheme('clear');
+        }
+
+    </script>
+</body>
+</html>
